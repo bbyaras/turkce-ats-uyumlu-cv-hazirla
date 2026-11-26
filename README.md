@@ -16,6 +16,18 @@ ATS (Applicant Tracking System) başvuru sistemleri CV'nizi önce bir yazılıml
 | [`tools/build_pdf.py`](tools/build_pdf.py) | Markdown CV'yi ATS uyumlu PDF'e çevirir (Edge/Chrome ile); `--font 10` yazı boyutunu küçültür, `--justify` metni iki yana yaslar |
 | [`examples/ilan.txt`](examples/ilan.txt) | Örnek iş ilanı |
 
+## Web sitesi
+
+[`index.html`](index.html) ve `site/` klasörü, derleme gerektirmeyen statik bir sitedir: tarayıcıda CV kontrolü (PDF, DOCX, MD, TXT), Markdown metninden PDF yazdırma, ATS rehberi, kontrol listesi ve şablonlar. Kontrol, `tools/` altındaki Python betiklerini Pyodide ile tarayıcıda çalıştırır; CV sunucuya gönderilmez (kütüphaneler jsDelivr ve PyPI'den indirilir). Yapay zekâyla uyarlama sitede yoktur.
+
+Yerelde açmak için (dosyaya çift tıklamak yetmez):
+
+```powershell
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+Sonra `http://localhost:8000` adresine git. GitHub Pages için: Settings → Pages → Deploy from a branch → `main` / `(root)`.
+
 ## Claude Code ile otomatik uyarlama
 
 Repo klasöründe Claude Code'u aç ve `/cv-uyarla` yaz. Akış:

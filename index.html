@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Türkçe ATS Uyumlu CV Hazırlama</title>
+<meta name="description" content="CV'ni tarayıcıda ATS açısından kontrol et, ilanla karşılaştır; ATS rehberi ve CV şablonları.">
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+<header>
+  <h1>ATS Uyumlu CV Hazırlama</h1>
+  <p>Şablonlar ve rehber, İK uzmanları tarafından kontrol edilmektedir.</p>
+  <nav>
+    <a href="#kontrol">CV kontrolü</a>
+    <a href="#rehber">ATS rehberi</a>
+    <a href="#liste">Kontrol listesi</a>
+    <a href="#sablonlar">Şablonlar</a>
+    <a href="https://github.com/bbyaras/turkce-ats-uyumlu-cv-hazirla">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section id="kontrol">
+    <h2>CV kontrolü</h2>
+    <p class="note">CV'n ve ilan metni <strong>hiçbir sunucuya gönderilmez</strong>; kontrol tarayıcında çalışır. İlk kontrolde gerekli kütüphaneler (Pyodide; PDF için pypdf) internetten indirilir, bu biraz sürebilir.</p>
+    <div class="cols">
+      <div>
+        <label for="cv-file">CV dosyası (PDF, DOCX, MD, TXT)</label>
+        <input type="file" id="cv-file" accept=".pdf,.docx,.md,.txt">
+        <label for="cv-text">veya CV metnini yapıştır</label>
+        <textarea id="cv-text" rows="14" spellcheck="false" placeholder="# Ad Soyad"></textarea>
+      </div>
+      <div>
+        <label for="job-file">İlan dosyası (isteğe bağlı, TXT)</label>
+        <input type="file" id="job-file" accept=".txt,.md">
+        <label for="job-text">İlan metni (isteğe bağlı)</label>
+        <textarea id="job-text" rows="14" placeholder="İlan vermezsen yalnızca yapı kontrol edilir."></textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="check">Kontrol et</button>
+      <button type="button" id="sample" class="secondary">Örnekle dene</button>
+      <button type="button" id="print" class="secondary">Yapıştırılan metni PDF yap</button>
+      <label class="inline"><input type="checkbox" id="small"> 10 pt yazı</label>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="result" hidden>
+      <p id="verdict"></p>
+      <pre id="output"></pre>
+    </div>
+    <p class="note">PDF yapmak için metin Markdown biçiminde olmalı (<code># Ad Soyad</code>, <code>## Deneyim</code>, <code>- madde</code>). Açılan yazdırma penceresinde "PDF olarak kaydet" seç ve üstbilgi/altbilgi seçeneğini kapat. Sonra ürettiğin PDF'i de burada kontrol et.</p>
+    <p class="note">CV'yi yapay zekâyla ilana göre uyarlamak bu sitede yoktur; repoyu indirip Claude Code'da <code>/cv-uyarla</code> yazman gerekir.</p>
+  </section>
+
+  <section id="rehber" class="doc" data-src="docs/ats-rehberi.md" hidden></section>
+  <section id="liste" class="doc" data-src="docs/kontrol-listesi.md" hidden></section>
+
+  <section id="sablonlar" hidden>
+    <h2>Şablonlar</h2>
+    <ul>
+      <li><a href="templates/cv-tr.md" download>Türkçe CV, yazılım örneği (Markdown)</a></li>
+      <li><a href="templates/cv-satis-tr.md" download>Türkçe CV, satış/saha örneği (Markdown)</a></li>
+      <li><a href="templates/cv-en.md" download>İngilizce CV (Markdown)</a></li>
+      <li><a href="templates/cv.html" download>Yazdırmaya hazır HTML şablonu</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>Sonuçlar yalnızca bir ön tahmindir; gerçek ATS'ler farklı çalışabilir. MIT lisansı.</footer>
+<iframe id="printframe" title="Yazdırma" aria-hidden="true"></iframe>
+<script src="site/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, Arial, sans-serif; line-height: 1.5; color: #1a1a1a; background: #fff; }
+header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+header h1 { margin: 24px 0 0; font-size: 1.6rem; }
+header p { margin: 4px 0 12px; color: #555; }
+nav { display: flex; flex-wrap: wrap; gap: 16px; border-bottom: 1px solid #ddd; padding-bottom: 8px; }
+a { color: #0b57d0; }
+nav a[aria-current="page"] { font-weight: 700; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+label { display: block; font-weight: 600; margin: 10px 0 4px; }
+label.inline { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; margin: 0; }
+input[type=file] { max-width: 100%; }
+textarea { width: 100%; padding: 8px; font: 13px/1.4 ui-monospace, Consolas, monospace; border: 1px solid #bbb; border-radius: 6px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+button { padding: 9px 16px; font: inherit; border: 1px solid #0b57d0; border-radius: 6px; background: #0b57d0; color: #fff; cursor: pointer; }
+button.secondary { background: #fff; color: #0b57d0; }
+button:disabled { opacity: .5; cursor: wait; }
+.note { color: #555; font-size: .92rem; }
+#verdict { font-size: 1.2rem; font-weight: 700; padding: 10px 14px; border-radius: 6px; background: #eee; }
+#verdict.pass { background: #e3f4e5; color: #14561f; }
+#verdict.risk { background: #fff2d6; color: #6e4a00; }
+#verdict.fail { background: #fde3e3; color: #8c1414; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f6f6f6; padding: 14px; border-radius: 6px; }
+.doc code { overflow-wrap: anywhere; }
+.doc li:has(> input[type=checkbox]) { list-style: none; }
+footer { margin-top: 32px; padding-top: 12px; padding-bottom: 24px; border-top: 1px solid #ddd; color: #555; font-size: .9rem; }
+#printframe { position: fixed; width: 0; height: 0; border: 0; visibility: hidden; }
