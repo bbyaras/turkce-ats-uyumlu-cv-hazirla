@@ -110,10 +110,11 @@ function orderOverlay(texts, viewport) {
     if (text) node.textContent = text;
     svg.append(node);
   };
-  add("polyline", { points: points.map((p) => p.join(",")).join(" ") });
+  add("polyline", { points: points.map((p) => p.join(",")).join(" "), pathLength: 1 });
   points.forEach(([x, y], i) => {
-    add("circle", { cx: x - 12, cy: y, r: 10 });
-    add("text", { x: x - 12, y: y + 4 }, String(i + 1));
+    const style = `--delay: ${(2.5 * i / points.length).toFixed(2)}s`;  // çizgiyle birlikte ilerler
+    add("circle", { cx: x - 12, cy: y, r: 10, style });
+    add("text", { x: x - 12, y: y + 4, style }, String(i + 1));
   });
   return svg;
 }
@@ -144,20 +145,44 @@ function showTab(name) {
   }
 }
 
+let scoreFrame;
+
+// Puan halkasını ve kategori çubuklarını sıfırdan hedef değere doldurur.
+function animateScores(total, bars) {
+  cancelAnimationFrame(scoreFrame);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let start;
+  const step = (now) => {
+    start ??= now;
+    const done = still ? 1 : Math.min(1, (now - start) / 1100);
+    const eased = 1 - (1 - done) ** 3;
+    $("score").textContent = Math.round(total * eased);
+    $("score-ring").style.setProperty("--value", total * eased);
+    for (const { meter, label, value } of bars) {
+      meter.value = value * eased;
+      label.textContent = Math.round(value * eased);
+    }
+    if (done < 1) scoreFrame = requestAnimationFrame(step);
+  };
+  scoreFrame = requestAnimationFrame(step);
+}
+
 function renderSummary(r) {
-  $("score").textContent = r.score;
   const tone = (s) => (s >= 80 ? "pass" : s >= 50 ? "risk" : "fail");
   $("score-ring").className = tone(r.score);
-  $("score-ring").style.setProperty("--value", r.score);
   const critical = r.findings.filter((f) => f.severity === "critical").length;
   $("score-note").textContent =
     (r.capped ? `Kritik sorun olduğu için puan ${r.score} ile sınırlandı (sınırsız hesap: ${r.uncapped}). ` : "") +
     (critical ? `${critical} kritik, ` : "Kritik sorun yok, ") +
     `${r.findings.length - critical} küçük bulgu. İlan eşleşmesi bu puana dahil değil.`;
-  $("bars").replaceChildren(...r.categories.map((c) => el("div", { className: "bar" },
-    el("span", { textContent: `${c.label} (%${c.weight})` }),
-    el("meter", { min: 0, max: 100, low: 50, high: 80, optimum: 100, value: c.score }),
-    el("b", { textContent: c.score }))));
+  const bars = r.categories.map((c) => ({
+    name: `${c.label} (%${c.weight})`, value: c.score,
+    meter: el("meter", { min: 0, max: 100, low: 50, high: 80, optimum: 100, value: 0 }),
+    label: el("b", { textContent: 0 }),
+  }));
+  $("bars").replaceChildren(...bars.map((b) => el("div", { className: "bar" },
+    el("span", { textContent: b.name }), b.meter, b.label)));
+  animateScores(r.score, bars);
 }
 
 function renderFindings(r) {
@@ -264,6 +289,7 @@ async function check() {
   reset();
   const mine = generation;
   $("check").disabled = true;
+  $("status").classList.add("busy");
   $("status").textContent = "Hazırlanıyor…";
   try {
     const py = await python();
@@ -298,6 +324,7 @@ async function check() {
     if (mine === generation) $("status").textContent = "Analiz yapılamadı: dosya bozuk veya şifreli olabilir ya da kütüphaneler indirilemedi. " + String(e.message).trim().split("\n").pop();
   } finally {
     $("check").disabled = false;
+    $("status").classList.remove("busy");
   }
 }
 
