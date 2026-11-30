@@ -1,0 +1,114 @@
+"""Kullanım: python -m unittest discover -s tools"""
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+import analyze
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def run(text: str, job: str = "", items=None) -> dict:
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "cv.md"
+        p.write_text(text, encoding="utf-8")
+        return analyze.analyze(str(p), job, items)
+
+
+def messages(result: dict) -> str:
+    return "\n".join(f["message"] for f in result["findings"])
+
+
+class AnalyzeTest(unittest.TestCase):
+    def test_templates_score_high(self):
+        for name in ("cv-tr.md", "cv-satis-tr.md", "cv-en.md"):
+            r = analyze.analyze(str(ROOT / "templates" / name))
+            self.assertGreaterEqual(r["score"], 85, f"{name}: {messages(r)}")
+            self.assertFalse(r["capped"])
+            self.assertEqual(len(r["fields"]["experiences"]), 2, name)
+            self.assertEqual(r["privacy"], [], name)
+
+    def test_fields(self):
+        f = analyze.analyze(str(ROOT / "templates" / "cv-tr.md"))["fields"]
+        self.assertEqual(f["name"], "Ad Soyad")
+        self.assertEqual(f["email"], "ad.soyad@eposta.com")
+        self.assertIsNone(f["phone"])  # şablondaki XX'li numara gerçek numara değil
+        self.assertTrue(f["experiences"][0]["title"].startswith("Kıdemli"))
+        self.assertEqual([s["kind"] for s in f["sections"]],
+                         ["ozet", "deneyim", "egitim", "yetenek", "sertifika", "dil"])
+
+    def test_pdf_like_text_without_bullet_marks(self):
+        text = ("Ada Deneme\nada@example.com | +90 532 111 22 33\nİŞ DENEYİMİ\nUzman — Deneme AŞ\n03/2022 - Günümüz\n"
+                "Günlük raporları hazırlayan sistemi kurdum ve ekipteki herkesin kullanmasını\nsağladım.\n"
+                "Müşteri taleplerini takip eden süreci baştan sona yeniden düzenledim.\nEĞİTİM\nÜniversite\n"
+                "Diller: Python, SQL")
+        r = run(text)
+        bullets = analyze.experience_bullets(r["lines"], r["fields"])
+        self.assertEqual(len(bullets), 2)
+        self.assertEqual(r["fields"]["phone"], "+90 532 111 22 33")
+        self.assertNotIn("dil", [s["kind"] for s in r["fields"]["sections"]])
+
+    def test_critical_caps_score(self):
+        text = (ROOT / "templates" / "cv-tr.md").read_text(encoding="utf-8").replace("ad.soyad@eposta.com", "")
+        r = run(text)
+        self.assertTrue(r["capped"])
+        self.assertEqual(r["score"], analyze.CRITICAL_CAP)
+
+    def test_every_structure_warning_has_a_rule(self):
+        r = run("| a | b |\n|---|---|\n![x](y.png) ★\nkısa 2020 – 2021")
+        r2 = run("kelime " * 25)
+        for f in r["findings"] + r2["findings"]:
+            self.assertTrue(f["fix"], f["message"])
+
+    def test_empty_is_unreadable(self):
+        r = run("")
+        self.assertEqual(r["score"], 0)
+        self.assertIn("metin okunamadı", messages(r))
+
+    def test_weak_and_cliche(self):
+        text = (ROOT / "templates" / "cv-tr.md").read_text(encoding="utf-8")
+        text = text.replace("## Eğitim", "- Raporlamadan sorumluydum, dinamik bir takım oyuncusu olarak çalıştım.\n\n## Eğitim")
+        r = run(text)
+        self.assertIn("görev anlatıyor", messages(r))
+        self.assertIn("takım oyuncusu", messages(r))
+
+    def test_privacy(self):
+        r = run("Ada Deneme\nTC: 10000000146\nTelefon 12345678901\nDoğum Tarihi: 01.01.1990\nMedeni Durum: Bekar\n"
+                "Çınar Mah. Gül Sok. No: 5\n## Referanslar\nAli Veli - ali@example.com\n" + "kelime " * 30)
+        labels = [p["label"] for p in r["privacy"]]
+        self.assertEqual(len(labels), 5, labels)
+        self.assertEqual(r["privacy"][0]["lines"], [2])
+        self.assertNotIn("10000000146", str(r["privacy"]))
+
+    def test_job_match_is_separate_from_score(self):
+        cv = (ROOT / "templates" / "cv-tr.md").read_text(encoding="utf-8")
+        self.assertIsNone(run(cv)["job"])
+        with_job = run(cv, "Kubernetes Terraform Golang")
+        self.assertEqual(with_job["job"]["percent"], 0)
+        self.assertEqual(with_job["score"], run(cv)["score"])
+
+    def test_docx_contact_only_in_header(self):
+        def xml(*paragraphs):
+            return "".join(f"<w:p><w:r><w:t>{t}</w:t></w:r></w:p>" for t in paragraphs)
+
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "cv.docx"
+            with zipfile.ZipFile(p, "w") as z:
+                z.writestr("word/document.xml", xml("Ada Deneme", "kelime " * 30))
+                z.writestr("word/header1.xml", xml("ada@example.com"))
+            found = messages(analyze.analyze(str(p)))
+            self.assertIn("üst/alt bilgisinde", found)
+            self.assertNotIn("E-posta adresi bulunamadı", found)
+
+    def test_columns(self):
+        two = [[1, x, 800 - 15 * i, 180, 600, "sütun metni burada yazıyor"] for i in range(20) for x in (40, 320)]
+        one = [[1, 40, 800 - 15 * i, 500, 600, "tek sütun uzun satır metni"] for i in range(30)]
+        dates = one + [[1, 480, 800 - 150 * i - 7, 60, 600, "2020-2022"] for i in range(4)]
+        self.assertEqual(analyze.column_pages(two), [1])
+        self.assertEqual(analyze.column_pages(one), [])
+        self.assertEqual(analyze.column_pages(dates), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

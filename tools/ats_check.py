@@ -247,6 +247,26 @@ def echo_phrases(cv: str, ilan: str, n: int = ECHO_WORDS) -> list[str]:
 MIN_ESLESME = 50  # % — sezgisel eşik; altı "riskli"
 
 
+def keyword_match(cv: str, ilan: str, top: int = 25) -> tuple[list[str], list[str], int | None]:
+    """(bulunan, eksik, yüzde). İlanda anlamlı kelime yoksa yüzde None olur."""
+    surface: dict[str, str] = {}  # kök → ilandaki ilk yazılış (gösterim için)
+    counts: Counter = Counter()
+    for t, shown, upper in tokens_surface(ilan):
+        if (len(t) > 2 or (upper and t in SHORT_OK)) and not is_stop(t):
+            k = stem(t)
+            # Gösterimde "ı" içeren (doğru Türkçe) yazılışı tercih et
+            if k not in surface or ("ı" in shown and "ı" not in surface[k]):
+                surface[k] = shown
+            counts[k] += 1
+    keywords = [k for k, _ in counts.most_common(top)]
+    if not keywords:
+        return [], [], None
+    cv_stems = {stem(t) for t in tokens(cv)}
+    found = [surface[k] for k in keywords if k in cv_stems]
+    missing = [surface[k] for k in keywords if k not in cv_stems]
+    return found, missing, round(100 * len(found) / len(keywords))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cv")
@@ -273,24 +293,11 @@ def main() -> int:
     pct = None
     if a.ilan:
         ilan = load(a.ilan)[0]
-        surface: dict[str, str] = {}  # kök → ilandaki ilk yazılış (gösterim için)
-        counts: Counter = Counter()
-        for t, shown, upper in tokens_surface(ilan):
-            if (len(t) > 2 or (upper and t in SHORT_OK)) and not is_stop(t):
-                k = stem(t)
-                # Gösterimde "ı" içeren (doğru Türkçe) yazılışı tercih et
-                if k not in surface or ("ı" in shown and "ı" not in surface[k]):
-                    surface[k] = shown
-                counts[k] += 1
-        keywords = [k for k, _ in counts.most_common(a.top)]
-        if not keywords:
+        found, missing, pct = keyword_match(cv, ilan, a.top)
+        if pct is None:
             print("\n== İlan anahtar kelime eşleşmesi ==\nİlan dosyası boş veya anlamlı kelime içermiyor; eşleşme hesaplanamadı.")
         else:
-            cv_stems = {stem(t) for t in tokens(cv)}
-            found = [surface[k] for k in keywords if k in cv_stems]
-            missing = [surface[k] for k in keywords if k not in cv_stems]
-            pct = round(100 * len(found) / len(keywords))
-            print(f"\n== İlan anahtar kelime eşleşmesi: %{pct} ({len(found)}/{len(keywords)}) ==")
+            print(f"\n== İlan anahtar kelime eşleşmesi: %{pct} ({len(found)}/{len(found) + len(missing)}) ==")
             print("Bulunan :", ", ".join(found) or "-")
             print("Eksik   :", ", ".join(missing) or "-")
             print("\nNot: Eksik kelimeleri yalnızca gerçekten sahipsen ekle.")
