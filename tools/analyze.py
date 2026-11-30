@@ -55,7 +55,8 @@ _MONTH = (r"(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim
 _POINT = rf"(?:(?:{_MONTH}\s+)|(?:\d{{1,2}}[./]))?(?:19|20)\d{{2}}"
 DATE_RANGE = re.compile(rf"{_POINT}\s*[-–—]\s*(?:{_POINT}|günümüz|halen|devam(?: ediyor)?|present|current|now)", re.I)
 
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]*\w")
+# Uzunluklar sınırlı ve alan adı parçaları noktayla ayrık: uzun satırlarda geri izleme patlamaz.
+EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,8}")
 PHONE = re.compile(r"(?<![\w.])\+?\(?\d[\d ().\-]{8,}\d(?!\w)")
 LINK = re.compile(r"(?:https?://|www\.)[^\s|,]+|(?:linkedin\.com|github\.com|gitlab\.com|behance\.net)/[^\s|,]+", re.I)
 BULLET = re.compile(r"^\s*(?:[-•*▪►●◦‣]|\d{1,2}[.)])\s+")

@@ -331,7 +331,7 @@ function fileChosen() {
   reset();
   $("cv-text").value = "";  // dosya seçilince eski metin PDF'e karışmasın
   $("drop-title").textContent = file ? file.name : "CV dosyanı buraya bırak";
-  readInto(file, "cv-text");
+  readInto(file, "cv-text").catch((e) => { $("status").textContent = "Dosya okunamadı. " + e.message; });
 }
 
 function clearFile() {
@@ -365,7 +365,7 @@ $("sample").onclick = async () => {
     clearFile();
     $("cv-text").value = await fetchText("templates/cv-tr.md");
     $("job-text").value = await fetchText("examples/ilan.txt");
-    check();
+    await check();
   } catch (e) { $("status").textContent = e.message; }
 };
 
@@ -387,5 +387,6 @@ async function route() {
     } catch (e) { active.textContent = e.message; }
   }
 }
-addEventListener("hashchange", route);
-route();
+const navigate = () => route().catch((e) => console.error(e));
+addEventListener("hashchange", navigate);
+navigate();
