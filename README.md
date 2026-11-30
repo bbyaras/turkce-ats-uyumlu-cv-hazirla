@@ -18,7 +18,26 @@ ATS (Applicant Tracking System) başvuru sistemleri CV'nizi önce bir yazılıml
 
 ## Web sitesi
 
-[`index.html`](index.html) ve `site/` klasörü, derleme gerektirmeyen statik bir sitedir: tarayıcıda CV kontrolü (PDF, DOCX, MD, TXT), Markdown metninden PDF yazdırma, ATS rehberi, kontrol listesi ve şablonlar. Kontrol, `tools/` altındaki Python betiklerini Pyodide ile tarayıcıda çalıştırır; CV sunucuya gönderilmez (kütüphaneler jsDelivr ve PyPI'den indirilir). Yapay zekâyla uyarlama sitede yoktur.
+[`index.html`](index.html) ve `site/` klasörü, derleme gerektirmeyen statik bir sitedir (**CV Röntgeni**). CV (PDF, DOCX, MD, TXT) tarayıcıda analiz edilir:
+
+- **ATS Röntgeni:** dosyadan okunan metin satır satır ve bulunan alanlar (ad, iletişim, bölümler, deneyimler). PDF'te sayfa görüntüsü ve dosyadaki metin akışının okuma sırası da gösterilir.
+- **Puan dökümü:** Okunabilirlik (%40), Yapı (%30), İçerik gücü (%30). Her kesinti bir bulguya bağlıdır; kritik sorun varsa genel puan en fazla 49 olur. Ağırlıklar ve kesintiler sezgiseldir.
+- **İlan eşleşmesi:** puandan ayrı anahtar kelime oranı.
+- **Gizlilik taraması:** TC kimlik no, IBAN, doğum bilgisi, medeni hal, açık adres, referans iletişimi.
+
+Ayrıca Markdown metninden PDF yazdırma, ATS rehberi, kontrol listesi ve şablonlar vardır. Analiz, `tools/` altındaki Python betiklerini Pyodide ile tarayıcıda çalıştırır; CV sunucuya gönderilmez (kütüphaneler jsDelivr ve PyPI'den indirilir). Sitede yapay zekâ yoktur.
+
+Alan ayıklama, madde algılama ve sütun kontrolü basit kurallara dayanır ve yanılabilir. Yazım denetimi yapılmaz.
+
+Analizi komut satırında JSON olarak almak ve testleri çalıştırmak için (sütun kontrolü yalnızca sitede çalışır):
+
+```powershell
+python tools/analyze.py templates/cv-tr.md examples/ilan.txt
+```
+
+```powershell
+python -m unittest discover -s tools
+```
 
 Yerelde açmak için (dosyaya çift tıklamak yetmez):
 
