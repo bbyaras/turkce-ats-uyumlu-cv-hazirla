@@ -387,6 +387,8 @@ async function route() {
     } catch (e) { active.textContent = e.message; }
   }
 }
-const navigate = () => route().catch((e) => console.error(e));
-addEventListener("hashchange", navigate);
-navigate();
+function showRoute() {
+  route().catch((e) => console.error(e));
+}
+addEventListener("hashchange", showRoute);
+showRoute();
