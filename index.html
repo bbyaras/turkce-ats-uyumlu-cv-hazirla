@@ -1,133 +1,29 @@
 <!doctype html>
 <html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CV Röntgeni — Türkçe ATS CV kontrolü</title>
-<meta name="description" content="CV'ni tarayıcıda analiz et: ATS Röntgeni ile okunan metni gör, puanın nedenini öğren. CV'n sunucuya gönderilmez.">
-<link rel="stylesheet" href="site/style.css">
-</head>
-<body>
-<header>
-  <a class="brand" href="#kontrol">CV<span>Röntgeni</span></a>
-  <nav>
-    <a href="#kontrol">Analiz</a>
-    <a href="#rehber">ATS rehberi</a>
-    <a href="#liste">Kontrol listesi</a>
-    <a href="#sablonlar">Şablonlar</a>
-    <a href="https://github.com/bbyaras/turkce-ats-uyumlu-cv-hazirla">GitHub</a>
-  </nav>
-</header>
-
-<main>
-  <section id="kontrol">
-    <div class="hero">
-      <h1>CV'ni yazılımın gözünden gör</h1>
-      <p>Dosyandan hangi metin çıkıyor, hangi bilgiler kayboluyor, puanın neden düşüyor? CV'n <strong>cihazından çıkmaz.</strong></p>
-      <div class="demo" aria-hidden="true">
-        <div class="demo-sheet">
-          <b>Ad Soyad</b><i></i><i class="short"></i>
-          <b class="small">Deneyim</b><i></i><i></i><i class="short"></i>
-        </div>
-        <div class="demo-sheet demo-xray">
-          <b>ad: Ad Soyad</b><code>e-posta ✓</code><code>telefon ✓</code>
-          <b class="small">bölüm: Deneyim</b><code>unvan ✓</code><code>tarih ✓</code><code>3 madde ✓</code>
-        </div>
-        <span class="demo-beam"></span>
-      </div>
-    </div>
-
-    <div class="cols">
-      <div class="card">
-        <label id="drop" for="cv-file" class="drop">
-          <strong id="drop-title">CV dosyanı buraya bırak</strong>
-          <span>veya seçmek için tıkla · PDF, DOCX, MD, TXT</span>
-        </label>
-        <input type="file" id="cv-file" class="sr-only" accept=".pdf,.docx,.md,.txt">
-        <details id="paste">
-          <summary>Dosya yerine metin yapıştır</summary>
-          <label for="cv-text">CV metni</label>
-          <textarea id="cv-text" rows="12" spellcheck="false" placeholder="# Ad Soyad"></textarea>
-          <div class="actions">
-            <button type="button" id="print" class="secondary">Bu metni PDF yap</button>
-            <label class="inline"><input type="checkbox" id="small"> 10 pt yazı</label>
-          </div>
-          <p class="note">PDF için metin Markdown biçiminde olmalı (<code># Ad Soyad</code>, <code>## Deneyim</code>, <code>- madde</code>). Yazdırma penceresinde "PDF olarak kaydet" seç, üstbilgi/altbilgiyi kapat; sonra ürettiğin PDF'i de analiz et.</p>
-        </details>
-      </div>
-      <div class="card">
-        <label for="job-text">İş ilanı <em>(isteğe bağlı)</em></label>
-        <textarea id="job-text" rows="8" placeholder="İlan metnini yapıştırırsan anahtar kelime eşleşmesi ayrıca gösterilir."></textarea>
-        <input type="file" id="job-file" accept=".txt,.md" aria-label="İlan dosyası (TXT)">
-      </div>
-    </div>
-
-    <div class="actions center">
-      <button type="button" id="check">Analiz et</button>
-      <button type="button" id="sample" class="secondary">Örnekle dene</button>
-    </div>
-    <p id="status" role="status"></p>
-    <p class="note center">İlk analizde gerekli kütüphaneler (Pyodide, pdf.js, pypdf) internetten indirilir; bu biraz sürebilir. CV ve ilan metni hiçbir sunucuya gönderilmez.</p>
-
-    <div id="result" hidden>
-      <div class="card summary">
-        <div id="score-ring"><span id="score">0</span><small>/100</small></div>
-        <div>
-          <h2>Tahmini hazırlık puanı</h2>
-          <p id="score-note"></p>
-          <div id="bars"></div>
-        </div>
-      </div>
-
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" data-tab="xray">ATS Röntgeni</button>
-        <button type="button" role="tab" data-tab="findings">Bulgular</button>
-        <button type="button" role="tab" data-tab="job">İlan eşleşmesi</button>
-        <button type="button" role="tab" data-tab="privacy">Gizlilik</button>
-      </div>
-
-      <div id="tab-xray" role="tabpanel">
-        <p class="note" id="xray-note"></p>
-        <div id="xray">
-          <div id="original-pane" class="pane">
-            <div class="pane-head">
-              <h3>Senin gördüğün</h3>
-              <label class="inline"><input type="checkbox" id="order" checked> Okuma sırasını göster</label>
-            </div>
-            <div id="pages" class="scroll"></div>
-          </div>
-          <div class="pane">
-            <div class="pane-head"><h3>Yazılımın okuduğu</h3></div>
-            <div class="scroll">
-              <dl id="fields"></dl>
-              <ol id="lines"></ol>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div id="tab-findings" role="tabpanel"></div>
-      <div id="tab-job" role="tabpanel"></div>
-      <div id="tab-privacy" role="tabpanel"></div>
-    </div>
-  </section>
-
-  <section id="rehber" class="doc" data-src="docs/ats-rehberi.md" hidden></section>
-  <section id="liste" class="doc" data-src="docs/kontrol-listesi.md" hidden></section>
-
-  <section id="sablonlar" hidden>
-    <h2>Şablonlar</h2>
-    <p>Şablonlar ve rehber, İK uzmanları tarafından kontrol edilmektedir.</p>
-    <ul>
-      <li><a href="templates/cv-tr.md" download>Türkçe CV, yazılım örneği (Markdown)</a></li>
-      <li><a href="templates/cv-satis-tr.md" download>Türkçe CV, satış/saha örneği (Markdown)</a></li>
-      <li><a href="templates/cv-en.md" download>İngilizce CV (Markdown)</a></li>
-      <li><a href="templates/cv.html" download>Yazdırmaya hazır HTML şablonu</a></li>
-    </ul>
-  </section>
-</main>
-
-<footer>Puan ve bulgular bu aracın açık kurallarına dayanan bir tahmindir. ATS'lerin ortak bir puanı yoktur; sonuç geçiş veya mülakat garantisi vermez. Bu sitede yapay zekâ kullanılmaz. MIT lisansı.</footer>
-<iframe id="printframe" title="Yazdırma" aria-hidden="true"></iframe>
-<script src="site/app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CV Röntgeni — Türkçe ATS CV kontrolü</title>
+    <meta
+      name="description"
+      content="CV'ni tarayıcıda analiz et: ATS Röntgeni ile okunan metni gör, puanın nedenini öğren. CV'n cihazından çıkmaz."
+    />
+    <meta property="og:title" content="CV Röntgeni — Türkçe ATS CV kontrolü" />
+    <meta
+      property="og:description"
+      content="CV'ni tarayıcıda analiz et: ATS Röntgeni ile okunan metni gör, puanın nedenini öğren. CV'n cihazından çıkmaz."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F6F4EF] text-[#111C20] antialiased selection:bg-teal-700/15 selection:text-teal-950">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

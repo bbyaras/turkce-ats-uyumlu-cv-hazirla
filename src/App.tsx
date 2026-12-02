@@ -1,0 +1,183 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { Header, type NavSection } from './components/Header';
+import { AnalyzerSection, runLocalCvAnalysis } from './components/AnalyzerSection';
+import { AtsGuideSection } from './components/AtsGuideSection';
+import { ChecklistSection } from './components/ChecklistSection';
+import { TemplatesSection } from './components/TemplatesSection';
+import { SAMPLE_CV_TR, SAMPLE_JOB_TR, type CvTemplateItem } from './data/content';
+import type { AnalysisResult } from './engine/types';
+import type { LoadedCvDocument } from './engine/fileLoader';
+
+const VALID_SECTIONS: NavSection[] = ['kontrol', 'rehber', 'liste', 'sablonlar'];
+const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+function readHashSection(): NavSection {
+  const hash = window.location.hash.replace(/^#/, '') as NavSection;
+  return VALID_SECTIONS.includes(hash) ? hash : 'kontrol';
+}
+
+export default function App() {
+  const [activeSection, setActiveSection] = useState<NavSection>(() => readHashSection());
+  const [cvText, setCvText] = useState('');
+  const [jobText, setJobText] = useState('');
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [loadedDoc, setLoadedDoc] = useState<LoadedCvDocument | null>(null);
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [statusMsg, setStatusMsg] = useState('');
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const generationRef = useRef(0);
+
+  useEffect(() => {
+    const onHashChange = () => setActiveSection(readHashSection());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const navigateTo = useCallback((section: NavSection) => {
+    setActiveSection(section);
+    if (window.location.hash !== `#${section}`) {
+      window.history.replaceState(null, '', `#${section}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleRunAnalysis = useCallback(
+    async (overrideCvText?: string, overrideJobText?: string, overrideFile?: File | null) => {
+      const targetFile = overrideFile !== undefined ? overrideFile : selectedFile;
+      const targetCvText = overrideCvText !== undefined ? overrideCvText : cvText;
+      const targetJobText = overrideJobText !== undefined ? overrideJobText : jobText;
+
+      if (!targetFile && !targetCvText.trim()) {
+        setStatusMsg('Önce CV dosyası seç veya metni yapıştır.');
+        return;
+      }
+
+      const mine = ++generationRef.current;
+      setIsAnalyzing(true);
+      setStatusMsg('');
+      try {
+        const [analysisOutcome] = await Promise.all([
+          runLocalCvAnalysis(targetFile, targetCvText, targetJobText),
+          new Promise((resolve) => setTimeout(resolve, 260)),
+        ]);
+        if (mine !== generationRef.current) return;
+        setLoadedDoc(analysisOutcome.loadedDoc);
+        setResult(analysisOutcome.result);
+        setStatusMsg(analysisOutcome.status);
+      } catch (err) {
+        if (mine !== generationRef.current) return;
+        const msg = err instanceof Error ? err.message : String(err);
+        setStatusMsg(
+          `Analiz yapılamadı: dosya bozuk veya şifreli olabilir. ${msg.trim().split('\n').pop()}`,
+        );
+      } finally {
+        if (mine === generationRef.current) setIsAnalyzing(false);
+      }
+    },
+    [cvText, jobText, selectedFile],
+  );
+
+  const handleGlobalTrySample = useCallback(() => {
+    setActiveSection('kontrol');
+    if (window.location.hash !== '#kontrol') {
+      window.history.replaceState(null, '', '#kontrol');
+    }
+    setSelectedFile(null);
+    setLoadedDoc(null);
+    setCvText(SAMPLE_CV_TR);
+    setJobText(SAMPLE_JOB_TR);
+    setPasteOpen(true);
+    void handleRunAnalysis(SAMPLE_CV_TR, SAMPLE_JOB_TR, null);
+  }, [handleRunAnalysis]);
+
+  const handleLoadTemplateIntoAnalyzer = useCallback(
+    (tpl: CvTemplateItem) => {
+      setActiveSection('kontrol');
+      if (window.location.hash !== '#kontrol') {
+        window.history.replaceState(null, '', '#kontrol');
+      }
+      setSelectedFile(null);
+      setLoadedDoc(null);
+      setCvText(tpl.content);
+      setPasteOpen(true);
+      void handleRunAnalysis(tpl.content, jobText, null);
+    },
+    [handleRunAnalysis, jobText],
+  );
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="atelier-canvas flex min-h-screen flex-col text-[#111C20]">
+        <Header
+          activeSection={activeSection}
+          onNavigate={navigateTo}
+          onTrySample={handleGlobalTrySample}
+        />
+
+        <main className="mx-auto w-full max-w-[1200px] flex-1 px-5 py-10 sm:px-8 sm:py-12">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeSection}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
+            >
+              {activeSection === 'kontrol' && (
+                <AnalyzerSection
+                  cvText={cvText}
+                  setCvText={setCvText}
+                  jobText={jobText}
+                  setJobText={setJobText}
+                  pasteOpen={pasteOpen}
+                  setPasteOpen={setPasteOpen}
+                  result={result}
+                  setResult={setResult}
+                  loadedDoc={loadedDoc}
+                  setLoadedDoc={setLoadedDoc}
+                  selectedFile={selectedFile}
+                  setSelectedFile={setSelectedFile}
+                  statusMsg={statusMsg}
+                  setStatusMsg={setStatusMsg}
+                  onRunAnalysis={handleRunAnalysis}
+                  isAnalyzing={isAnalyzing}
+                  onNavigate={navigateTo}
+                />
+              )}
+
+              {activeSection === 'rehber' && (
+                <AtsGuideSection onGoToAnalyzer={() => navigateTo('kontrol')} />
+              )}
+
+              {activeSection === 'liste' && <ChecklistSection />}
+
+              {activeSection === 'sablonlar' && (
+                <TemplatesSection onLoadIntoAnalyzer={handleLoadTemplateIntoAnalyzer} />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+
+        <footer className="mt-12 border-t border-[#E5E0D5] bg-[#FBF9F5]/85">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-5 py-7 text-xs leading-relaxed text-stone-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <p className="max-w-3xl">
+              Puan ve bulgular bu aracın açık kurallarına dayanan bir tahmindir. ATS&apos;lerin
+              ortak bir puanı yoktur; sonuç geçiş veya mülakat garantisi vermez. Bu sitede yapay
+              zekâ kullanılmaz. MIT lisansı.
+            </p>
+            <a
+              href="https://github.com/bbyaras/turkce-ats-uyumlu-cv-hazirla"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[#0C2127] transition-colors hover:text-[#0F766E] whitespace-nowrap shrink-0"
+            >
+              Kaynak Kodu (GitHub)
+            </a>
+          </div>
+        </footer>
+      </div>
+    </MotionConfig>
+  );
+}
