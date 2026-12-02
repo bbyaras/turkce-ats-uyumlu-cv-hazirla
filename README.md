@@ -25,7 +25,7 @@ ATS (Applicant Tracking System) başvuru sistemleri CV'nizi önce bir yazılıml
 - **İlan eşleşmesi:** puandan ayrı anahtar kelime oranı.
 - **Gizlilik taraması:** TC kimlik no, IBAN, doğum bilgisi, medeni hal, açık adres, referans iletişimi.
 
-Ayrıca Markdown metninden PDF yazdırma, ATS rehberi, kontrol listesi ve şablonlar vardır. Analiz kuralları yalnızca `tools/` altındaki Python betiklerindedir; arayüz bunları Pyodide ile tarayıcıda çalıştırır (`src/engine/pythonBridge.ts`). PDF yazdırma (`tools/build_pdf.py`), şablonlar (`templates/`), örnek ilan (`examples/`) ve kontrol listesi (`docs/kontrol-listesi.md`) de aynı dosyalardan gelir; ATS rehberi sayfası ise `src/components/AtsGuideSection.tsx` içinde ayrı yazılmıştır; CV sunucuya gönderilmez (kütüphaneler jsDelivr ve PyPI'den indirilir). Sitede yapay zekâ yoktur.
+Ayrıca Markdown metninden PDF yazdırma, ATS rehberi, kontrol listesi ve şablonlar vardır. Analiz kuralları yalnızca `tools/` altındaki Python betiklerindedir; arayüz bunları Pyodide ile tarayıcıda çalıştırır (`src/engine/pythonBridge.ts`). PDF yazdırma (`tools/build_pdf.py`), şablonlar (`templates/`), örnek ilan (`examples/`) kontrol listesi (`docs/kontrol-listesi.md`) ve ATS rehberi (`docs/ats-rehberi.md`) de aynı dosyalardan gelir; CV sunucuya gönderilmez (kütüphaneler jsDelivr ve PyPI'den indirilir). Sitede yapay zekâ yoktur.
 
 Alan ayıklama, madde algılama ve sütun kontrolü basit kurallara dayanır ve yanılabilir. Yazım denetimi yapılmaz.
 
