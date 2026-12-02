@@ -20,12 +20,20 @@ const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const GUIDE_HERO_IMG = '/src/assets/images/guide_ats_optics_1796242802665.jpg';
 
 // Rehber metnindeki **kalın** ve `kod` işaretlerini React öğelerine çevirir (HTML üretmez).
-function Inline({ text, codeClass = 'bg-stone-100 text-stone-800' }: { text: string; codeClass?: string }) {
+function Inline({
+  text,
+  codeClass = 'bg-stone-100 text-stone-800',
+  boldClass = 'text-[#0C2127]',
+}: {
+  text: string;
+  codeClass?: string;
+  boldClass?: string;
+}) {
   return (
     <>
       {text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part, i) =>
         part.startsWith('**') ? (
-          <strong key={i} className="font-semibold text-[#0C2127]">{part.slice(2, -2)}</strong>
+          <strong key={i} className={`font-semibold ${boldClass}`}>{part.slice(2, -2)}</strong>
         ) : part.startsWith('`') ? (
           <code key={i} className={`rounded px-1 py-0.5 font-mono text-xs ${codeClass}`}>{part.slice(1, -1)}</code>
         ) : (
@@ -139,7 +147,7 @@ export function AtsGuideSection({ onGoToAnalyzer }: AtsGuideSectionProps) {
           <div className="mt-4 space-y-3.5 text-sm leading-relaxed text-teal-100/85">
             {[...ECHO_TRAPS, ...TURKISH_NOTES].map((note) => (
               <p key={note}>
-                <Inline text={note} codeClass="bg-white/10 text-amber-300" />
+                <Inline text={note} codeClass="bg-white/10 text-amber-300" boldClass="text-white" />
               </p>
             ))}
           </div>
