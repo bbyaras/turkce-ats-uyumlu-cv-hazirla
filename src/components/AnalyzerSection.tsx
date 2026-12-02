@@ -12,9 +12,8 @@ import {
   X,
 } from 'lucide-react';
 import type { AnalysisResult } from '../engine/types';
-import { analyzeWithPython } from '../engine/pythonBridge';
+import { analyzeWithPython, mdToHtml } from '../engine/pythonBridge';
 import { loadCvFile, type LoadedCvDocument } from '../engine/fileLoader';
-import { mdToHtml } from '../engine/pdfBuilder';
 import { SAMPLE_CV_TR, SAMPLE_JOB_TR } from '../data/content';
 import { HeroXrayDemo } from './HeroXrayDemo';
 import { ResultsDashboard } from './ResultsDashboard';
@@ -151,13 +150,20 @@ export function AnalyzerSection({
     }
   };
 
-  const handlePrintPdf = () => {
+  const handlePrintPdf = async () => {
     const trimmed = cvText.trim();
     if (!trimmed) {
       setStatusMsg('PDF için CV metnini (Markdown) metin kutusuna yapıştır.');
       return;
     }
-    const htmlDoc = mdToHtml(trimmed, 'Ad_Soyad_CV', compactFont ? 10 : 11);
+    setStatusMsg('Hazırlanıyor…');
+    let htmlDoc: string;
+    try {
+      htmlDoc = await mdToHtml(trimmed, compactFont ? 10 : 11);
+    } catch {
+      setStatusMsg('PDF hazırlanamadı: kütüphaneler indirilemedi.');
+      return;
+    }
     const frame = printFrameRef.current;
     if (!frame) return;
     frame.onload = () => {
