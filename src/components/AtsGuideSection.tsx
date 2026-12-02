@@ -1,6 +1,16 @@
 import { motion } from 'motion/react';
 import { Check, X, ArrowRight } from 'lucide-react';
 import { EditorialImage } from './EditorialImage';
+import {
+  DONT_LIST,
+  DO_LIST,
+  ECHO_TRAPS,
+  GUIDE_INTRO,
+  HOW_IT_WORKS,
+  KEYWORD_STEPS,
+  TURKEY_NOTES,
+  TURKISH_NOTES,
+} from '../data/guide';
 
 interface AtsGuideSectionProps {
   onGoToAnalyzer: () => void;
@@ -9,100 +19,22 @@ interface AtsGuideSectionProps {
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const GUIDE_HERO_IMG = '/src/assets/images/guide_ats_optics_1796242802665.jpg';
 
-const HOW_IT_WORKS = [
-  {
-    step: '01',
-    title: 'Metin Çıkarma (Parse)',
-    body: "CV'yi yüklediğinde ATS önce dosyadaki ham metni satır satır ayrıştırır. Tablo, çoklu sütun veya taranmış görseller bu aşamada bozulur.",
-  },
-  {
-    step: '02',
-    title: 'Bölümlere Ayırma',
-    body: 'Çıkarılan metin standart başlıklara göre iletişim, deneyim, eğitim ve yetenekler alanlarına eşleştirilir.',
-  },
-  {
-    step: '03',
-    title: 'İlan Eşleştirme ve Sıralama',
-    body: 'İlandaki anahtar terimler ve gereksinimler CV metninle karşılaştırılarak işe alımcıya sıralı aday listesi sunulur.',
-  },
-];
-
-const DO_LIST = [
-  {
-    lead: 'Tek sütun ve yukarıdan aşağı akış:',
-    detail: 'Karmaşık tasarım yerine doğrusal okuma düzeni kullan.',
-  },
-  {
-    lead: 'Standart başlıklar:',
-    detail: 'Özet, İş Deneyimi, Eğitim, Yetenekler, Sertifikalar, Projeler, Diller.',
-  },
-  {
-    lead: 'Tutarlı tarih biçimi:',
-    detail: '03/2022 - 08/2024 veya Mart 2022 - Ağustos 2024.',
-  },
-  {
-    lead: 'Düz tire (-) kullan:',
-    detail: 'Uzun tire (– —) yerine düz tire kullan; bazı sistemler tarihi içe aktaramayabilir.',
-  },
-  {
-    lead: 'Her deneyim için net yapı:',
-    detail: 'Pozisyon, Şirket, Şehir, Tarih ve sonucu gösteren 3–6 madde.',
-  },
-  {
-    lead: 'Eylem ve ölçülebilir sonuç:',
-    detail: '"Sipariş işleme süresini %30 azalttım" gibi somut ifadeler yaz.',
-  },
-  {
-    lead: 'İlandaki terimleri doğal biçimde geçir:',
-    detail: 'Örneğin "Proje Yönetimi", "SQL", "Agile" ve kısaltmalarda açılım: "Arama Motoru Optimizasyonu (SEO)".',
-  },
-  {
-    lead: 'Dosya formatı ve adı:',
-    detail: 'Belirtilmemişse metin tabanlı PDF veya .docx gönder; dosya adı Ad_Soyad_CV.pdf olsun.',
-  },
-  {
-    lead: 'Okunaklı tipografi ve uzunluk:',
-    detail: 'Arial, Calibri, Times New Roman; 10–12 pt. 0–8 yıl için 1 sayfa, en fazla 2 sayfa.',
-  },
-  {
-    lead: 'İletişim bilgisi sayfa gövdesinde:',
-    detail: 'E-posta, telefon, şehir ve LinkedIn üst/alt bilgiye değil ana gövdeye yazılmalı.',
-  },
-];
-
-const DONT_LIST = [
-  'Tablo, çoklu sütun ve metin kutusu (text box) kullanmak.',
-  "Header/footer içine iletişim bilgisi koymak (bazı ATS'ler üst/alt bilgiyi okumaz).",
-  'Fotoğraf, ikon, grafik ve seviye çubukları ("Python ●●●●○").',
-  'Resim olarak taranmış veya metni seçilemeyen PDF yüklemek.',
-  "Süslü madde işaretleri yerine sade '-' veya '•' kullanmamak.",
-  'Yaratıcı ama belirsiz başlıklar ("Yolculuğum", "Neler Yapabilirim").',
-  'Anahtar kelime doldurma (beyaz yazı, gizli metin) — sistem ve İK tarafından elenir.',
-  'Doğum tarihi, medeni hal ve TC kimlik no gibi gereksiz veya riskli kişisel veriler.',
-];
-
-const TURKEY_NOTES = [
-  {
-    title: 'Fotoğraf',
-    text: "ATS'ye yüklenecek CV'de fotoğraf kullanma (okunmaz, düzeni bozabilir). Doğrudan İK'ya e-postayla gönderdiğin CV'de fotoğraf Türkiye'de hâlâ yaygındır; istersen iki sürüm tut: ATS için fotoğrafsız, e-posta için fotoğraflı. Yurt dışı başvurularında fotoğraf koyma.",
-  },
-  {
-    title: 'Askerlik, sürücü belgesi, seyahat engeli',
-    text: 'Özellikle saha/satış ilanlarında sık sorulur. İlan istiyorsa kısa bir "Ek Bilgiler" bölümüne yaz (ör. Askerlik: Yapıldı | Sürücü belgesi: B | Seyahat engeli: Yok). İlan sormuyorsa ekleme.',
-  },
-  {
-    title: 'Başvuru formundaki ön eleme soruları',
-    text: '"Çalışma izniniz var mı", "en az X yıl deneyim", "maaş beklentisi" gibi sorular birçok sistemde ilk elemeyi yapar. Dürüst ve dikkatli yanıtla.',
-  },
-  {
-    title: 'Workday, SuccessFactors gibi sistemler',
-    text: 'CV yüklemek bazı alanları otomatik doldurur; yüklemeden sonra açılan formda unvan, şirket ve tarihleri mutlaka kontrol edip düzelt.',
-  },
-  {
-    title: 'Kariyer.net',
-    text: 'İK uzmanları şehir, sektör, askerlik gibi filtrelerle arama yapabilir; platform profilindeki bu alanları eksiksiz doldur.',
-  },
-];
+// Rehber metnindeki **kalın** ve `kod` işaretlerini React öğelerine çevirir (HTML üretmez).
+function Inline({ text, codeClass = 'bg-stone-100 text-stone-800' }: { text: string; codeClass?: string }) {
+  return (
+    <>
+      {text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part, i) =>
+        part.startsWith('**') ? (
+          <strong key={i} className="font-semibold text-[#0C2127]">{part.slice(2, -2)}</strong>
+        ) : part.startsWith('`') ? (
+          <code key={i} className={`rounded px-1 py-0.5 font-mono text-xs ${codeClass}`}>{part.slice(1, -1)}</code>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
 
 export function AtsGuideSection({ onGoToAnalyzer }: AtsGuideSectionProps) {
   return (
@@ -128,8 +60,7 @@ export function AtsGuideSection({ onGoToAnalyzer }: AtsGuideSectionProps) {
             Başvuru takip sistemleri CV&apos;ni nasıl okur?
           </h1>
           <p className="mt-3.5 text-sm leading-relaxed text-teal-50/90 sm:text-base">
-            ATS yazılımları estetik tasarımı değil, temiz metin yapısını ödüllendirir. Parse süreci
-            bozulursa en güçlü deneyimin bile yanlış alana düşebilir veya tamamen kaybolabilir.
+            {GUIDE_INTRO}
           </p>
         </div>
       </header>
@@ -138,15 +69,15 @@ export function AtsGuideSection({ onGoToAnalyzer }: AtsGuideSectionProps) {
       <section aria-label="ATS çalışma adımları" className="grid gap-5 md:grid-cols-3">
         {HOW_IT_WORKS.map((item, idx) => (
           <motion.div
-            key={item.step}
+            key={item.lead}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, delay: idx * 0.06, ease: EASE_OUT }}
             className="rounded-2xl border border-[#DFD9CC] bg-white p-6"
           >
-            <span className="font-mono text-xs font-semibold text-[#B45309]">{item.step}.</span>
-            <h2 className="mt-2 text-lg font-bold text-[#0C2127]">{item.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-stone-600">{item.body}</p>
+            <span className="font-mono text-xs font-semibold text-[#B45309]">{String(idx + 1).padStart(2, '0')}.</span>
+            <h2 className="mt-2 text-lg font-bold text-[#0C2127]">{item.lead}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-stone-600"><Inline text={item.text} /></p>
           </motion.div>
         ))}
       </section>
@@ -164,7 +95,7 @@ export function AtsGuideSection({ onGoToAnalyzer }: AtsGuideSectionProps) {
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F766E]" />
                 <span>
                   <strong className="font-semibold text-[#0C2127]">{item.lead}</strong>{' '}
-                  {item.detail}
+                  <Inline text={item.text} />
                 </span>
               </li>
             ))}
@@ -180,7 +111,7 @@ export function AtsGuideSection({ onGoToAnalyzer }: AtsGuideSectionProps) {
             {DONT_LIST.map((text) => (
               <li key={text} className="flex items-start gap-2.5">
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-600" />
-                <span>{text}</span>
+                <span><Inline text={text} /></span>
               </li>
             ))}
           </ul>
@@ -192,46 +123,25 @@ export function AtsGuideSection({ onGoToAnalyzer }: AtsGuideSectionProps) {
         <div className="rounded-2xl border border-[#DFD9CC] bg-white p-6 sm:p-7 lg:col-span-7">
           <h2 className="text-lg font-bold text-[#0C2127]">Anahtar kelime stratejisi</h2>
           <ol className="mt-4 space-y-3 text-sm leading-relaxed text-stone-700">
-            <li className="flex gap-3">
-              <span className="font-mono text-xs font-semibold text-[#0F766E] pt-0.5">01</span>
-              <span>İlanı dikkatle oku; tekrar eden teknik terimleri, araçları ve sorumlulukları işaretle.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="font-mono text-xs font-semibold text-[#0F766E] pt-0.5">02</span>
-              <span>Gerçekten sahip olduğun becerileri CV&apos;ne ilanın kullandığı yazımla ekle.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="font-mono text-xs font-semibold text-[#0F766E] pt-0.5">03</span>
-              <span>
-                Terimleri hem <strong className="font-semibold text-[#0C2127]">Yetenekler</strong>{' '}
-                bölümünde hem <strong className="font-semibold text-[#0C2127]">Deneyim</strong>{' '}
-                maddelerinde geçirerek gerçek bağlam göster.
-              </span>
-            </li>
-            <li className="flex gap-3">
-              <span className="font-mono text-xs font-semibold text-[#0F766E] pt-0.5">04</span>
-              <span>Her ilan için CV&apos;ni küçük ölçüde uyarla; sahip olmadığın beceriyi asla yazma.</span>
-            </li>
+            {KEYWORD_STEPS.map((step, idx) => (
+              <li key={step} className="flex gap-3">
+                <span className="font-mono text-xs font-semibold text-[#0F766E] pt-0.5">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span><Inline text={step} /></span>
+              </li>
+            ))}
           </ol>
         </div>
 
         <div className="xray-dark-grid rounded-2xl border border-[#193A44] bg-[#0C2127] p-6 sm:p-7 text-teal-50 lg:col-span-5">
           <h2 className="text-lg font-bold text-white">Yankı tuzakları ve Türkçe notlar</h2>
           <div className="mt-4 space-y-3.5 text-sm leading-relaxed text-teal-100/85">
-            <p>
-              Araç, yöntem, sertifika ve unvan adlarını aynen kullan; ancak ilanın{' '}
-              <strong className="font-semibold text-white">cümlelerini kopyalama</strong>. 5 ve
-              üzeri ardışık kelime kopyaysa işe alımcı kendi cümlesini anında fark eder.
-            </p>
-            <p>
-              %100 anahtar kelime eşleşmesini hedefleme; yalnızca skor için eklenen klişe ifadeler
-              CV&apos;nin inandırıcılığını zayıflatır.
-            </p>
-            <p>
-              Türkçe karakterler (ç, ğ, ı, ö, ş, ü) UTF-8 PDF/DOCX&apos;te sorun çıkarmaz; ancak
-              dosya adında kullanma. İngilizce terimi parantezde belirtmek eşleşmeyi artırır:{' '}
-              <span className="font-mono text-xs text-amber-300">Veri Analizi (Data Analysis)</span>.
-            </p>
+            {[...ECHO_TRAPS, ...TURKISH_NOTES].map((note) => (
+              <p key={note}>
+                <Inline text={note} codeClass="bg-white/10 text-amber-300" />
+              </p>
+            ))}
           </div>
         </div>
       </section>
@@ -241,9 +151,9 @@ export function AtsGuideSection({ onGoToAnalyzer }: AtsGuideSectionProps) {
         <h2 className="text-xl font-bold text-[#0C2127]">Türkiye&apos;ye özgü başvuru notları</h2>
         <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {TURKEY_NOTES.map((note) => (
-            <div key={note.title} className="space-y-1.5">
-              <h3 className="text-sm font-bold text-[#0C2127]">{note.title}</h3>
-              <p className="text-sm leading-relaxed text-stone-600">{note.text}</p>
+            <div key={note.lead} className="space-y-1.5">
+              <h3 className="text-sm font-bold text-[#0C2127]">{note.lead}</h3>
+              <p className="text-sm leading-relaxed text-stone-600"><Inline text={note.text} /></p>
             </div>
           ))}
         </div>
