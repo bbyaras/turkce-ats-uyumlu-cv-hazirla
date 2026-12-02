@@ -235,10 +235,11 @@ export function ResultsDashboard({
             <p className="mt-2 text-sm leading-relaxed text-stone-600">
               {result.capped && (
                 <strong className="font-semibold text-rose-700">
-                  Kritik sorun olduğu için puan {result.score} ile sınırlandı (sınırsız hesap:{' '}
-                  {result.uncapped}).{' '}
+                  Puan {result.score}&apos;da tutuldu.{' '}
                 </strong>
               )}
+              {result.capped &&
+                `CV'de kritik sorun varken puan en fazla ${result.score} gösterilir. Bu sınır olmasaydı puanın ${result.uncapped} olurdu. Kritik sorunu düzeltince sınır kalkar. `}
               {criticalCount > 0 ? `${criticalCount} kritik, ` : 'Kritik sorun yok, '}
               {minorCount} küçük bulgu. İlan eşleşmesi bu puana dahil değil.
             </p>
