@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowDown,
@@ -44,6 +44,8 @@ interface AnalyzerSectionProps {
   ) => Promise<void>;
   isAnalyzing: boolean;
   onNavigate: (section: NavSection) => void;
+  recentSessions: ReactNode;
+  restoredSourceLabel: string | null;
 }
 
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -100,6 +102,8 @@ export function AnalyzerSection({
   onRunAnalysis,
   isAnalyzing,
   onNavigate,
+  recentSessions,
+  restoredSourceLabel,
 }: AnalyzerSectionProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [compactFont, setCompactFont] = useState(false);
@@ -289,6 +293,7 @@ export function AnalyzerSection({
 
       {/* Workspace Input Cards */}
       <section id="analiz-alani" aria-label="CV ve iş ilanı giriş alanı" className="space-y-6">
+        {recentSessions}
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Left Card: CV Upload + Markdown Paste Accordion */}
           <div className="flex flex-col rounded-2xl border border-[#DFD9CC] bg-white p-6 shadow-[0_12px_32px_-24px_rgba(12,33,39,0.16)]">
@@ -595,7 +600,7 @@ export function AnalyzerSection({
               pdfTotalPages={loadedDoc?.pdfTotalPages ?? 0}
               fileExt={loadedDoc?.ext ?? 'md'}
               hasJobInput={jobText.trim().length > 0}
-              sourceLabel={selectedFile ? selectedFile.name : 'Yapıştırılan CV metni'}
+              sourceLabel={selectedFile ? selectedFile.name : (restoredSourceLabel ?? 'Yapıştırılan CV metni')}
             />
             <SuggestedKeywordsPanel
               result={result}
