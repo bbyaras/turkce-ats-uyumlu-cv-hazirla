@@ -3,13 +3,14 @@ import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { Header, type NavSection } from './components/Header';
 import { AnalyzerSection, runLocalCvAnalysis } from './components/AnalyzerSection';
 import { AtsGuideSection } from './components/AtsGuideSection';
+import { CompareSection } from './components/CompareSection';
 import { ChecklistSection } from './components/ChecklistSection';
 import { TemplatesSection } from './components/TemplatesSection';
 import { SAMPLE_CV_TR, SAMPLE_JOB_TR, type CvTemplateItem } from './data/content';
 import type { AnalysisResult } from './engine/types';
 import type { LoadedCvDocument } from './engine/fileLoader';
 
-const VALID_SECTIONS: NavSection[] = ['kontrol', 'rehber', 'liste', 'sablonlar'];
+const VALID_SECTIONS: NavSection[] = ['kontrol', 'karsilastir', 'rehber', 'liste', 'sablonlar'];
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 function readHashSection(): NavSection {
@@ -146,6 +147,8 @@ export default function App() {
                   onNavigate={navigateTo}
                 />
               )}
+
+              {activeSection === 'karsilastir' && <CompareSection />}
 
               {activeSection === 'rehber' && (
                 <AtsGuideSection onGoToAnalyzer={() => navigateTo('kontrol')} />

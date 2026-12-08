@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 
-export type NavSection = 'kontrol' | 'rehber' | 'liste' | 'sablonlar';
+export type NavSection = 'kontrol' | 'karsilastir' | 'rehber' | 'liste' | 'sablonlar';
 
 interface HeaderProps {
   activeSection: NavSection;
@@ -12,6 +12,7 @@ interface HeaderProps {
 
 const NAV_ITEMS: Array<{ id: NavSection; label: string }> = [
   { id: 'kontrol', label: 'Analiz' },
+  { id: 'karsilastir', label: 'Karşılaştır' },
   { id: 'rehber', label: 'ATS rehberi' },
   { id: 'liste', label: 'Kontrol listesi' },
   { id: 'sablonlar', label: 'Şablonlar' },
@@ -41,7 +42,7 @@ export function Header({ activeSection, onNavigate, onTrySample }: HeaderProps) 
         </a>
 
         {/* Zone 2: Clean single-line text nav links with smooth sliding underline */}
-        <nav aria-label="Ana gezinme" className="hidden md:flex items-center gap-7">
+        <nav aria-label="Ana gezinme" className="hidden lg:flex items-center gap-7">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
@@ -97,7 +98,7 @@ export function Header({ activeSection, onNavigate, onTrySample }: HeaderProps) 
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? 'Menüyü kapat' : 'Menüyü aç'}
             aria-expanded={mobileOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#DDD7C9] bg-white text-[#0C2127] transition-colors hover:bg-stone-50 md:hidden cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#DDD7C9] bg-white text-[#0C2127] transition-colors hover:bg-stone-50 lg:hidden cursor-pointer"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -112,7 +113,7 @@ export function Header({ activeSection, onNavigate, onTrySample }: HeaderProps) 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="border-t border-[#E5E0D5] bg-[#FBF9F5] px-5 py-4 md:hidden"
+            className="border-t border-[#E5E0D5] bg-[#FBF9F5] px-5 py-4 lg:hidden"
           >
             <nav aria-label="Mobil gezinme" className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => {
