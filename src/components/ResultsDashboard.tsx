@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   Eye,
-  FileDown,
   FileSearch,
   Lock,
   ShieldAlert,
@@ -18,11 +17,6 @@ import {
   type Severity,
 } from '../engine/types';
 import type { RenderedPdfPage } from '../engine/fileLoader';
-import { generateProTips } from '../engine/proTips';
-import { evaluateCvStructure } from '../engine/structureScore';
-import { ProTipsPanel } from './ProTipsPanel';
-import { StructureGaugeCard } from './StructureGaugeCard';
-import { ReportExportModal } from './ReportExportModal';
 
 export type ResultTab = 'xray' | 'findings' | 'job' | 'privacy';
 
@@ -99,14 +93,10 @@ export function ResultsDashboard({
   const [showOrder, setShowOrder] = useState(true);
   const [severityFilter, setSeverityFilter] = useState<'all' | Severity>('all');
   const [highlightedLine, setHighlightedLine] = useState<number | null>(null);
-  const [reportModalOpen, setReportModalOpen] = useState(false);
   const lineRefs = useRef<Record<number, HTMLLIElement | null>>({});
 
   const animatedScore = useAnimatedNumber(result.score, 950);
   const tone = scoreTone(result.score);
-  const structureEvaluation = evaluateCvStructure(result);
-  const proTips = generateProTips(result, { hasJobInput, fileExt });
-  const resultKey = `${result.score}-${result.wordCount}-${result.findings.length}-${result.job?.percent ?? 'none'}-${result.privacy.length}`;
 
   const criticalCount = result.findings.filter((f) => f.severity === 'critical').length;
   const minorCount = result.findings.length - criticalCount;
@@ -119,7 +109,6 @@ export function ResultsDashboard({
     setActiveTab('xray');
     setSeverityFilter('all');
     setHighlightedLine(null);
-    setReportModalOpen(false);
   }, [result]);
 
   const jumpToLine = (lineNum: number) => {
@@ -223,20 +212,12 @@ export function ResultsDashboard({
               <p className={`text-sm font-semibold ${tone.text}`}>{tone.label}</p>
               <h2 className="mt-0.5 text-xl font-bold text-[#0C2127]">Tahmini hazırlık puanı</h2>
               <p className="mt-1 text-xs text-stone-500">{sourceLabel}</p>
-              <button
-                type="button"
-                onClick={() => setReportModalOpen(true)}
-                className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[#D4CEC0] bg-[#FAF8F4] px-3 py-1.5 text-xs font-semibold text-[#0C2127] transition-colors hover:border-[#0F766E] hover:bg-teal-50/40 hover:text-[#0F766E] cursor-pointer whitespace-nowrap"
-              >
-                <FileDown className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
-                PDF Raporu Al
-              </button>
             </div>
           </div>
 
           {/* Score explanation and Category Bars */}
           <div className="flex-1 min-w-0">
-            <div className="hidden lg:flex lg:items-start lg:justify-between lg:gap-4">
+            <div className="hidden lg:flex lg:items-baseline lg:justify-between lg:gap-4">
               <div>
                 <h2 className="text-xl font-bold tracking-tight text-[#0C2127]">
                   Tahmini hazırlık puanı
@@ -246,28 +227,19 @@ export function ResultsDashboard({
                   {result.pages !== null ? ` · ${result.pages} sayfa` : ''}
                 </p>
               </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <span className={`text-sm font-semibold whitespace-nowrap ${tone.text}`}>
-                  {tone.label}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setReportModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4CEC0] bg-[#FAF8F4] px-3 py-1.5 text-xs font-semibold text-[#0C2127] transition-colors hover:border-[#0F766E] hover:bg-teal-50/40 hover:text-[#0F766E] cursor-pointer whitespace-nowrap"
-                >
-                  <FileDown className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
-                  PDF Raporu Al
-                </button>
-              </div>
+              <span className={`text-sm font-semibold whitespace-nowrap ${tone.text}`}>
+                {tone.label}
+              </span>
             </div>
 
             <p className="mt-2 text-sm leading-relaxed text-stone-600">
               {result.capped && (
                 <strong className="font-semibold text-rose-700">
-                  Kritik sorun olduğu için puan {result.score} ile sınırlandı (sınırsız hesap:{' '}
-                  {result.uncapped}).{' '}
+                  Puan {result.score}&apos;da tutuldu.{' '}
                 </strong>
               )}
+              {result.capped &&
+                `CV'de kritik sorun varken puan en fazla ${result.score} gösterilir. Bu sınır olmasaydı puanın ${result.uncapped} olurdu. Kritik sorunu düzeltince sınır kalkar. `}
               {criticalCount > 0 ? `${criticalCount} kritik, ` : 'Kritik sorun yok, '}
               {minorCount} küçük bulgu. İlan eşleşmesi bu puana dahil değil.
             </p>
@@ -305,20 +277,6 @@ export function ResultsDashboard({
           </div>
         </div>
       </div>
-
-      {/* SVG Structure & Standard Sections Gauge */}
-      <StructureGaugeCard
-        evaluation={structureEvaluation}
-        onJumpToLine={jumpToLine}
-      />
-
-      {/* Dynamic Pro Tips Action Plan */}
-      <ProTipsPanel
-        tips={proTips}
-        resultKey={resultKey}
-        onJumpToLine={jumpToLine}
-        onSelectTab={(tab) => setActiveTab(tab)}
-      />
 
       {/* Animated Sliding Tab Bar */}
       <div
@@ -880,15 +838,6 @@ export function ResultsDashboard({
           </motion.div>
         )}
       </AnimatePresence>
-
-      <ReportExportModal
-        isOpen={reportModalOpen}
-        onClose={() => setReportModalOpen(false)}
-        result={result}
-        structure={structureEvaluation}
-        proTips={proTips}
-        sourceLabel={sourceLabel}
-      />
     </motion.section>
   );
 }

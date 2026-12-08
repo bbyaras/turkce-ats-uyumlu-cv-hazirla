@@ -12,34 +12,21 @@ import {
   X,
 } from 'lucide-react';
 import type { AnalysisResult } from '../engine/types';
-import { analyzeWithPython } from '../engine/pythonBridge';
+import { analyzeWithPython, mdToHtml } from '../engine/pythonBridge';
 import { loadCvFile, type LoadedCvDocument } from '../engine/fileLoader';
-import { mdToHtml } from '../engine/pdfBuilder';
 import { SAMPLE_CV_TR, SAMPLE_JOB_TR } from '../data/content';
 import { HeroXrayDemo } from './HeroXrayDemo';
 import { ResultsDashboard } from './ResultsDashboard';
+import { SuggestedKeywordsPanel } from './SuggestedKeywordsPanel';
+import { applyKeywordToCvText, type SuggestedKeywordItem } from '../engine/keywordSuggestions';
 import { EditorialImage } from './EditorialImage';
-import { JobInputCard } from './JobInputCard';
-import { RecentSessionsBar } from './RecentSessionsBar';
 import type { NavSection } from './Header';
-import type { FetchedJobResult, JobInputMode } from '../engine/jobUrlFetcher';
-import type { SavedAnalysisSession } from '../engine/sessionHistory';
 
 interface AnalyzerSectionProps {
   cvText: string;
   setCvText: (v: string) => void;
   jobText: string;
   setJobText: (v: string) => void;
-  jobInputMode: JobInputMode;
-  setJobInputMode: (m: JobInputMode) => void;
-  jobUrl: string;
-  setJobUrl: (v: string) => void;
-  isFetchingJobUrl: boolean;
-  fetchedJob: FetchedJobResult | null;
-  setFetchedJob: (v: FetchedJobResult | null) => void;
-  jobFetchError: { message: string; suggestPaste: boolean } | null;
-  setJobFetchError: (v: { message: string; suggestPaste: boolean } | null) => void;
-  onFetchJobUrl: (rawUrl?: string) => Promise<FetchedJobResult | null>;
   pasteOpen: boolean;
   setPasteOpen: (v: boolean) => void;
   result: AnalysisResult | null;
@@ -57,12 +44,6 @@ interface AnalyzerSectionProps {
   ) => Promise<void>;
   isAnalyzing: boolean;
   onNavigate: (section: NavSection) => void;
-  savedSessions: SavedAnalysisSession[];
-  activeSessionId: string | null;
-  restoredSourceLabel: string | null;
-  onRestoreSession: (session: SavedAnalysisSession) => void;
-  onDeleteSession: (sessionId: string) => void;
-  onClearSessions: () => void;
 }
 
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -106,16 +87,6 @@ export function AnalyzerSection({
   setCvText,
   jobText,
   setJobText,
-  jobInputMode,
-  setJobInputMode,
-  jobUrl,
-  setJobUrl,
-  isFetchingJobUrl,
-  fetchedJob,
-  setFetchedJob,
-  jobFetchError,
-  setJobFetchError,
-  onFetchJobUrl,
   pasteOpen,
   setPasteOpen,
   result,
@@ -129,21 +100,21 @@ export function AnalyzerSection({
   onRunAnalysis,
   isAnalyzing,
   onNavigate,
-  savedSessions,
-  activeSessionId,
-  restoredSourceLabel,
-  onRestoreSession,
-  onDeleteSession,
-  onClearSessions,
 }: AnalyzerSectionProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [compactFont, setCompactFont] = useState(false);
   const cvFileInputRef = useRef<HTMLInputElement>(null);
+  const jobFileInputRef = useRef<HTMLInputElement>(null);
   const printFrameRef = useRef<HTMLIFrameElement>(null);
   const resultsAnchorRef = useRef<HTMLDivElement>(null);
+  const skipNextResultScrollRef = useRef(false);
 
   useEffect(() => {
     if (!result) return;
+    if (skipNextResultScrollRef.current) {
+      skipNextResultScrollRef.current = false;
+      return;
+    }
     const timer = setTimeout(() => {
       resultsAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 90);
@@ -178,7 +149,6 @@ export function AnalyzerSection({
   const handleJobFileSelected = async (file: File | null) => {
     if (!file) return;
     setResult(null);
-    setJobInputMode('content');
     try {
       const txt = await file.text();
       setJobText(txt);
@@ -187,13 +157,20 @@ export function AnalyzerSection({
     }
   };
 
-  const handlePrintPdf = () => {
+  const handlePrintPdf = async () => {
     const trimmed = cvText.trim();
     if (!trimmed) {
       setStatusMsg('PDF için CV metnini (Markdown) metin kutusuna yapıştır.');
       return;
     }
-    const htmlDoc = mdToHtml(trimmed, 'Ad_Soyad_CV', compactFont ? 10 : 11);
+    setStatusMsg('Hazırlanıyor…');
+    let htmlDoc: string;
+    try {
+      htmlDoc = await mdToHtml(trimmed, compactFont ? 10 : 11);
+    } catch {
+      setStatusMsg('PDF hazırlanamadı: kütüphaneler indirilemedi.');
+      return;
+    }
     const frame = printFrameRef.current;
     if (!frame) return;
     frame.onload = () => {
@@ -204,6 +181,19 @@ export function AnalyzerSection({
     setStatusMsg('Yazdırma penceresinde "PDF olarak kaydet" seç.');
   };
 
+  const handleApplySuggestedKeyword = async (item: SuggestedKeywordItem) => {
+    if (!cvText.trim()) return;
+    const nextCv = applyKeywordToCvText(cvText, item);
+    skipNextResultScrollRef.current = true;
+    setSelectedFile(null);
+    setLoadedDoc(null);
+    setCvText(nextCv);
+    setPasteOpen(true);
+    if (cvFileInputRef.current) cvFileInputRef.current.value = '';
+    await onRunAnalysis(nextCv, jobText, null);
+    setStatusMsg(`"${item.term}" CV metnine eklendi ve analiz güncellendi.`);
+  };
+
   const handleTriggerAnalyze = async () => {
     await onRunAnalysis();
   };
@@ -211,10 +201,6 @@ export function AnalyzerSection({
   const handleTriggerSample = async () => {
     setSelectedFile(null);
     setLoadedDoc(null);
-    setJobInputMode('content');
-    setJobUrl('');
-    setFetchedJob(null);
-    setJobFetchError(null);
     setCvText(SAMPLE_CV_TR);
     setJobText(SAMPLE_JOB_TR);
     setPasteOpen(true);
@@ -232,7 +218,7 @@ export function AnalyzerSection({
           className="flex flex-col justify-center lg:col-span-6"
         >
           <p className="text-xs font-semibold tracking-wide text-[#0F766E]">
-            Türkçe ATS CV Kontrol Aracı
+            Türkçe ATS CV Kontrol Aracı · Açık Kaynak
           </p>
 
           <h1
@@ -243,19 +229,11 @@ export function AnalyzerSection({
             <span className="text-[#0F766E]">gözünden</span> gör
           </h1>
 
-          <div className="mt-5 max-w-xl space-y-3 text-base leading-relaxed text-stone-600 sm:text-lg">
-            <p className="font-medium text-[#0C2127]">
-              CV’ni gönderdin. Peki işe alım sistemi onu gerçekten okuyabildi mi?
-            </p>
-            <p>
-              İnsan kaynaklarına ulaşmadan eleniyor olabilir misin? CV’nden hangi bilgiler okunuyor,
-              hangileri kayboluyor; puanın neden düşüyor, hemen gör.
-            </p>
-            <p>
-              Analiz tamamen tarayıcında çalışır.{' '}
-              <strong className="font-semibold text-[#0C2127]">CV’n cihazından çıkmaz.</strong>
-            </p>
-          </div>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg">
+            Dosyandan hangi metin çıkıyor, hangi bilgiler kayboluyor, puanın neden düşüyor?
+            Tamamı tarayıcında çalışır — CV&apos;n{' '}
+            <strong className="font-semibold text-[#0C2127]">cihazından çıkmaz.</strong>
+          </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <a
@@ -310,15 +288,7 @@ export function AnalyzerSection({
       </section>
 
       {/* Workspace Input Cards */}
-      <section id="analiz-alani" aria-label="CV ve iş ilanı giriş alanı" className="scroll-mt-24 space-y-6">
-        <RecentSessionsBar
-          sessions={savedSessions}
-          activeSessionId={activeSessionId}
-          onRestore={onRestoreSession}
-          onDelete={onDeleteSession}
-          onClearAll={onClearSessions}
-        />
-
+      <section id="analiz-alani" aria-label="CV ve iş ilanı giriş alanı" className="space-y-6">
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Left Card: CV Upload + Markdown Paste Accordion */}
           <div className="flex flex-col rounded-2xl border border-[#DFD9CC] bg-white p-6 shadow-[0_12px_32px_-24px_rgba(12,33,39,0.16)]">
@@ -497,45 +467,57 @@ export function AnalyzerSection({
             </div>
           </div>
 
-          {/* Right Card: Optional Job Description (Content or Link) */}
-          <JobInputCard
-            mode={jobInputMode}
-            onModeChange={(nextMode) => {
-              setJobInputMode(nextMode);
-              setResult(null);
-            }}
-            jobText={jobText}
-            onJobTextChange={(nextText) => {
-              setJobText(nextText);
-              setResult(null);
-            }}
-            onJobFileSelected={handleJobFileSelected}
-            jobUrl={jobUrl}
-            onJobUrlChange={(nextUrl) => {
-              setJobUrl(nextUrl);
-              setFetchedJob(null);
-              setJobFetchError(null);
-              setResult(null);
-            }}
-            isFetchingUrl={isFetchingJobUrl}
-            fetchedJob={fetchedJob}
-            fetchError={jobFetchError}
-            onFetchJobUrl={async () => {
-              await onFetchJobUrl();
-            }}
-            onEditFetchedAsContent={() => {
-              if (fetchedJob) {
-                setJobText(fetchedJob.text);
-                setJobInputMode('content');
-              }
-            }}
-            onClearJobUrl={() => {
-              setJobUrl('');
-              setFetchedJob(null);
-              setJobFetchError(null);
-              setResult(null);
-            }}
-          />
+          {/* Right Card: Optional Job Description */}
+          <div className="flex flex-col rounded-2xl border border-[#DFD9CC] bg-white p-6 shadow-[0_12px_32px_-24px_rgba(12,33,39,0.16)]">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <label htmlFor="job-text" className="text-base font-bold text-[#0C2127]">
+                İş ilanı <span className="font-normal text-stone-400">(isteğe bağlı)</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => jobFileInputRef.current?.click()}
+                className="text-xs font-semibold text-[#0F766E] transition-colors hover:text-[#115E59] cursor-pointer whitespace-nowrap shrink-0"
+              >
+                TXT / MD yükle
+              </button>
+              <input
+                ref={jobFileInputRef}
+                type="file"
+                accept=".txt,.md"
+                aria-label="İlan dosyası (TXT)"
+                className="sr-only"
+                onChange={(e) => void handleJobFileSelected(e.target.files?.[0] ?? null)}
+              />
+            </div>
+
+            <textarea
+              id="job-text"
+              rows={8}
+              value={jobText}
+              onChange={(e) => {
+                setJobText(e.target.value);
+                setResult(null);
+              }}
+              placeholder="İlan metnini buraya yapıştırırsan anahtar kelime eşleşmesi ve yankı ifadeleri ayrıca gösterilir."
+              className="flex-1 min-h-[200px] w-full rounded-xl border border-[#DFD9CC] bg-[#FAF8F4] p-4 text-sm leading-relaxed text-[#0C2127] placeholder:text-stone-400 focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/15"
+            />
+
+            <div className="mt-3 flex items-center justify-between text-xs text-stone-500">
+              <span>İlan anahtar kelimeleri yerel olarak eşleştirilir.</span>
+              {jobText.trim().length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setJobText('');
+                    setResult(null);
+                  }}
+                  className="font-medium text-stone-500 hover:text-[#0C2127] cursor-pointer"
+                >
+                  Temizle
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Action Row */}
@@ -604,24 +586,24 @@ export function AnalyzerSection({
       </section>
 
       {/* Diagnostic Results Dashboard */}
-      <div ref={resultsAnchorRef} className="scroll-mt-24">
+      <div ref={resultsAnchorRef} className="scroll-mt-20 space-y-6">
         {result && (
-          <ResultsDashboard
-            result={result}
-            pdfPages={loadedDoc?.pdfPages ?? []}
-            pdfTotalPages={loadedDoc?.pdfTotalPages ?? 0}
-            fileExt={loadedDoc?.ext ?? 'md'}
-            hasJobInput={
-              jobInputMode === 'content'
-                ? jobText.trim().length > 0
-                : Boolean(fetchedJob?.text.trim())
-            }
-            sourceLabel={
-              selectedFile
-                ? selectedFile.name
-                : restoredSourceLabel || 'Yapıştırılan CV metni'
-            }
-          />
+          <>
+            <ResultsDashboard
+              result={result}
+              pdfPages={loadedDoc?.pdfPages ?? []}
+              pdfTotalPages={loadedDoc?.pdfTotalPages ?? 0}
+              fileExt={loadedDoc?.ext ?? 'md'}
+              hasJobInput={jobText.trim().length > 0}
+              sourceLabel={selectedFile ? selectedFile.name : 'Yapıştırılan CV metni'}
+            />
+            <SuggestedKeywordsPanel
+              result={result}
+              hasJobInput={jobText.trim().length > 0}
+              canApplyToCvText={cvText.trim().length > 0}
+              onApplyKeyword={(item) => void handleApplySuggestedKeyword(item)}
+            />
+          </>
         )}
       </div>
 

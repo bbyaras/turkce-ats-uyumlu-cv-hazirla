@@ -43,7 +43,7 @@ HEADINGS = [  # (tür, başlıkta aranan ifadeler) — sıra önemli
     ("egitim", ats_check.SECTIONS["Eğitim"]),
     ("yetenek", ats_check.SECTIONS["Yetenekler"]),
     ("sertifika", ["sertifika", "certific", "kurslar", "courses"]),
-    ("proje", ["proje", "project"]),
+    ("proje", ["projeler", "projects"]),  # tekil "proje" unvanları da yakalar: "Proje Takım Lideri"
     ("dil", ["diller", "yabancı dil", "languages"]),
     ("referans", ["referans", "reference"]),
     ("diger", ["ek bilgi", "additional", "ilgi alan", "hobi", "interests", "gönüllü", "volunteer", "ödül", "award", "iletişim", "contact"]),
@@ -86,12 +86,13 @@ def finding(category, severity, message, fix, points=0, lines=()):
 def heading_kind(line: str) -> str | None:
     if BULLET.match(line):
         return None
-    text = clean(line).rstrip(" :")
+    raw = clean(line).rstrip(" :")
+    text = ats_check.unspace(raw)
     if not text or len(text.split()) > 4 or re.search(r"[\d@|,.:()—]", text):
         return None
     low = norm(text)
     for kind, keys in HEADINGS:
-        if any(norm(k) in low for k in keys):
+        if any((norm(k) if text == raw else norm(k).replace(" ", "")) in low for k in keys):
             return kind
     return None
 
@@ -101,7 +102,9 @@ def parse_fields(lines: list[str]) -> dict:
     text = "\n".join(clean(l) for l in lines)
     fields = {"name": None, "email": None, "phone": None, "links": [], "sections": [], "experiences": []}
 
-    first = next((clean(l) for l in lines if l.strip()), "")
+    # PDF'te alt bilgideki sayfa numarası ("1 / 5") metnin başına düşebilir.
+    page_no = r"\s*\d{1,2}\s*/\s*\d{1,2}\s*"
+    first = next((clean(l) for l in lines if l.strip() and not re.fullmatch(page_no, l)), "")
     if 2 <= len(first.split()) <= 5 and not re.search(r"[\d@|:/]", first) and not heading_kind(first):
         fields["name"] = first
     if m := EMAIL.search(text):
