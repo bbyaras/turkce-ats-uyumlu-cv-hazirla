@@ -169,7 +169,6 @@ export function compareCvAnalyses(
   const readCmp = compareHigherBetter(readA, readB, ' puan');
   const structCatCmp = compareHigherBetter(structCatA, structCatB, ' puan');
   const contentCmp = compareHigherBetter(contentA, contentB, ' puan');
-  const headingCmp = compareHigherBetter(structureA.score, structureB.score, ' puan');
   const critCmp = compareLowerBetter(critA, critB, ' kritik');
   const minorCmp = compareLowerBetter(minorA, minorB, ' bulgu');
   const privacyCmp = compareLowerBetter(resultA.privacy.length, resultB.privacy.length, ' uyarı');
@@ -210,15 +209,6 @@ export function compareCvAnalyses(
       numericA: contentA,
       numericB: contentB,
       ...contentCmp,
-    },
-    {
-      id: 'heading-structure',
-      label: 'Bölüm ve Başlık Yapısı',
-      valueA: `${structureA.score} / 100 (${structureA.coreFoundCount}/${structureA.coreTotalCount} temel)`,
-      valueB: `${structureB.score} / 100 (${structureB.coreFoundCount}/${structureB.coreTotalCount} temel)`,
-      numericA: structureA.score,
-      numericB: structureB.score,
-      ...headingCmp,
     },
     {
       id: 'critical-findings',

@@ -17,6 +17,10 @@ import {
   type Severity,
 } from '../engine/types';
 import type { RenderedPdfPage } from '../engine/fileLoader';
+import { generateProTips } from '../engine/proTips';
+import { evaluateCvStructure } from '../engine/structureScore';
+import { ProTipsPanel } from './ProTipsPanel';
+import { StructureGaugeCard } from './StructureGaugeCard';
 
 export type ResultTab = 'xray' | 'findings' | 'job' | 'privacy';
 
@@ -97,6 +101,9 @@ export function ResultsDashboard({
 
   const animatedScore = useAnimatedNumber(result.score, 950);
   const tone = scoreTone(result.score);
+  const structureEvaluation = evaluateCvStructure(result);
+  const proTips = generateProTips(result, { hasJobInput, fileExt });
+  const resultKey = `${result.score}-${result.wordCount}-${result.findings.length}-${result.job?.percent ?? 'none'}-${result.privacy.length}`;
 
   const criticalCount = result.findings.filter((f) => f.severity === 'critical').length;
   const minorCount = result.findings.length - criticalCount;
@@ -277,6 +284,20 @@ export function ResultsDashboard({
           </div>
         </div>
       </div>
+
+      {/* SVG Structure & Standard Sections Gauge */}
+      <StructureGaugeCard
+        evaluation={structureEvaluation}
+        onJumpToLine={jumpToLine}
+      />
+
+      {/* Dynamic Pro Tips Action Plan */}
+      <ProTipsPanel
+        tips={proTips}
+        resultKey={resultKey}
+        onJumpToLine={jumpToLine}
+        onSelectTab={(tab) => setActiveTab(tab)}
+      />
 
       {/* Animated Sliding Tab Bar */}
       <div
