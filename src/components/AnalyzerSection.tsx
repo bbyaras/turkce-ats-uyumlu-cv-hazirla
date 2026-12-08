@@ -17,6 +17,8 @@ import { loadCvFile, type LoadedCvDocument } from '../engine/fileLoader';
 import { SAMPLE_CV_TR, SAMPLE_JOB_TR } from '../data/content';
 import { HeroXrayDemo } from './HeroXrayDemo';
 import { ResultsDashboard } from './ResultsDashboard';
+import { SuggestedKeywordsPanel } from './SuggestedKeywordsPanel';
+import { applyKeywordToCvText, type SuggestedKeywordItem } from '../engine/keywordSuggestions';
 import { EditorialImage } from './EditorialImage';
 import type { NavSection } from './Header';
 
@@ -105,9 +107,14 @@ export function AnalyzerSection({
   const jobFileInputRef = useRef<HTMLInputElement>(null);
   const printFrameRef = useRef<HTMLIFrameElement>(null);
   const resultsAnchorRef = useRef<HTMLDivElement>(null);
+  const skipNextResultScrollRef = useRef(false);
 
   useEffect(() => {
     if (!result) return;
+    if (skipNextResultScrollRef.current) {
+      skipNextResultScrollRef.current = false;
+      return;
+    }
     const timer = setTimeout(() => {
       resultsAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 90);
@@ -172,6 +179,19 @@ export function AnalyzerSection({
     };
     frame.srcdoc = htmlDoc;
     setStatusMsg('Yazdırma penceresinde "PDF olarak kaydet" seç.');
+  };
+
+  const handleApplySuggestedKeyword = async (item: SuggestedKeywordItem) => {
+    if (!cvText.trim()) return;
+    const nextCv = applyKeywordToCvText(cvText, item);
+    skipNextResultScrollRef.current = true;
+    setSelectedFile(null);
+    setLoadedDoc(null);
+    setCvText(nextCv);
+    setPasteOpen(true);
+    if (cvFileInputRef.current) cvFileInputRef.current.value = '';
+    await onRunAnalysis(nextCv, jobText, null);
+    setStatusMsg(`"${item.term}" CV metnine eklendi ve analiz güncellendi.`);
   };
 
   const handleTriggerAnalyze = async () => {
@@ -566,16 +586,24 @@ export function AnalyzerSection({
       </section>
 
       {/* Diagnostic Results Dashboard */}
-      <div ref={resultsAnchorRef} className="scroll-mt-20">
+      <div ref={resultsAnchorRef} className="scroll-mt-20 space-y-6">
         {result && (
-          <ResultsDashboard
-            result={result}
-            pdfPages={loadedDoc?.pdfPages ?? []}
-            pdfTotalPages={loadedDoc?.pdfTotalPages ?? 0}
-            fileExt={loadedDoc?.ext ?? 'md'}
-            hasJobInput={jobText.trim().length > 0}
-            sourceLabel={selectedFile ? selectedFile.name : 'Yapıştırılan CV metni'}
-          />
+          <>
+            <ResultsDashboard
+              result={result}
+              pdfPages={loadedDoc?.pdfPages ?? []}
+              pdfTotalPages={loadedDoc?.pdfTotalPages ?? 0}
+              fileExt={loadedDoc?.ext ?? 'md'}
+              hasJobInput={jobText.trim().length > 0}
+              sourceLabel={selectedFile ? selectedFile.name : 'Yapıştırılan CV metni'}
+            />
+            <SuggestedKeywordsPanel
+              result={result}
+              hasJobInput={jobText.trim().length > 0}
+              canApplyToCvText={cvText.trim().length > 0}
+              onApplyKeyword={(item) => void handleApplySuggestedKeyword(item)}
+            />
+          </>
         )}
       </div>
 

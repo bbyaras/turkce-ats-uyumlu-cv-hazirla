@@ -33,7 +33,7 @@ def run_analyze(path, job, items):
     return json.dumps(analyze.analyze(path, job, json.loads(items)), ensure_ascii=False)
 
 def run_md_to_html(md, font):
-    return build_pdf.md_to_html(md, 'Ad_Soyad_CV', float(font))
+    return build_pdf.md_to_html(md, 'Ad_Soyad_CV', float(font), justify=True)
 `);
     return py;
   })().catch((e) => {
