@@ -137,13 +137,21 @@ def load(path: str) -> tuple[str, int | None, list[tuple[bool, str]]]:
 
 # ---------- Kontroller ----------
 
+def unspace(line: str) -> str:
+    """Harf aralığı açılmış satırı birleştirir: 'E Ğ İ T İ M' → 'EĞİTİM'. Kelime sınırı geri gelmez."""
+    text = line.strip()
+    return "".join(text.split()) if re.fullmatch(r"(?:[^\W\d_]\s+){3,}[^\W\d_]", text) else line
+
+
 def has_section(low: str, keys: list[str]) -> bool:
     """Kısa (<=5 kelime) bir satırda başlık anahtar kelimesi geçiyorsa başlık sayılır."""
     keys = [fold(k) for k in keys]
     for line in low.splitlines():
         text = re.sub(r"^[\s#*_>]+|[\s*_:]+$", "", line)
-        if text and not text.startswith(("-", "•")) and len(text.split()) <= 5 \
-                and any(k in text for k in keys):
+        joined = unspace(text)
+        wanted = keys if joined == text else [k.replace(" ", "") for k in keys]
+        if joined and not joined.startswith(("-", "•")) and len(joined.split()) <= 5 \
+                and any(k in joined for k in wanted):
             return True
     return False
 
@@ -195,7 +203,7 @@ def layout_warnings(raw: str) -> list[tuple[bool, str]]:
         return []
 
     def is_heading(line: str) -> bool:
-        return line.isupper() and len(line.split()) <= 5
+        return line.isupper() and len(unspace(line).split()) <= 5
 
     out = []
     for i in range(len(pages) - 1):
