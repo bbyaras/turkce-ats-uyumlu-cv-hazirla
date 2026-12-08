@@ -52,7 +52,6 @@ function isPercentScaleRow(row: CompareMetricRow): boolean {
     row.id === 'readability' ||
     row.id === 'structure-category' ||
     row.id === 'content-power' ||
-    row.id === 'heading-structure' ||
     row.id === 'job-match'
   );
 }
