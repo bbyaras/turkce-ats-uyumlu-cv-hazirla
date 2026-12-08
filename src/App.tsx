@@ -6,6 +6,14 @@ import { AtsGuideSection } from './components/AtsGuideSection';
 import { CompareSection } from './components/CompareSection';
 import { ChecklistSection } from './components/ChecklistSection';
 import { FaqSection } from './components/FaqSection';
+import { RecentSessionsBar } from './components/RecentSessionsBar';
+import {
+  clearSavedSessions,
+  deleteSavedSession,
+  loadSavedSessions,
+  saveAnalysisSession,
+  type SavedAnalysisSession,
+} from './engine/sessionHistory';
 import { TemplatesSection } from './components/TemplatesSection';
 import { SAMPLE_CV_TR, SAMPLE_JOB_TR, type CvTemplateItem } from './data/content';
 import type { AnalysisResult } from './engine/types';
@@ -13,6 +21,7 @@ import type { LoadedCvDocument } from './engine/fileLoader';
 
 const VALID_SECTIONS: NavSection[] = ['kontrol', 'karsilastir', 'rehber', 'liste', 'sablonlar', 'sss'];
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const KEEP_HISTORY_KEY = 'cv_rontgeni_keep_history';
 
 function readHashSection(): NavSection {
   const hash = window.location.hash.replace(/^#/, '') as NavSection;
@@ -30,6 +39,11 @@ export default function App() {
   const [statusMsg, setStatusMsg] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const generationRef = useRef(0);
+  // Varsayılan kapalı: CV metni ancak kullanıcı isterse tarayıcıda saklanır.
+  const [keepHistory, setKeepHistory] = useState(() => localStorage.getItem(KEEP_HISTORY_KEY) === '1');
+  const [savedSessions, setSavedSessions] = useState(() => loadSavedSessions());
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [restoredSourceLabel, setRestoredSourceLabel] = useState<string | null>(null);
 
   useEffect(() => {
     const onHashChange = () => setActiveSection(readHashSection());
@@ -68,6 +82,23 @@ export default function App() {
         setLoadedDoc(analysisOutcome.loadedDoc);
         setResult(analysisOutcome.result);
         setStatusMsg(analysisOutcome.status);
+        setRestoredSourceLabel(null);
+        setActiveSessionId(null);
+        // Örnek CV kaydedilmez; üç yerden birini gerçek CV'den almasın.
+        if (keepHistory && (targetFile || targetCvText !== SAMPLE_CV_TR)) {
+          const { sessions, saved } = saveAnalysisSession({
+            sourceFileName: targetFile ? targetFile.name : null,
+            fileExt: analysisOutcome.loadedDoc?.ext ?? 'md',
+            // Dosyada metin kutusu boştur; saklanan metin analizin okuduğu satırlardır.
+            cvText: targetFile ? analysisOutcome.result.lines.join('\n') : targetCvText,
+            jobInputMode: 'content',
+            jobText: targetJobText,
+            jobUrl: '',
+            result: analysisOutcome.result,
+          });
+          setSavedSessions(sessions);
+          setActiveSessionId(saved.id);
+        }
       } catch (err) {
         if (mine !== generationRef.current) return;
         const msg = err instanceof Error ? err.message : String(err);
@@ -78,8 +109,22 @@ export default function App() {
         if (mine === generationRef.current) setIsAnalyzing(false);
       }
     },
-    [cvText, jobText, selectedFile],
+    [cvText, jobText, selectedFile, keepHistory],
   );
+
+  const handleRestoreSession = useCallback((session: SavedAnalysisSession) => {
+    generationRef.current++; // süren bir analiz geri yüklenenin üstüne yazmasın
+    setIsAnalyzing(false);
+    setSelectedFile(null);
+    setLoadedDoc(null);
+    setCvText(session.cvText);
+    setJobText(session.jobText);
+    setPasteOpen(true);
+    setResult(session.result);
+    setActiveSessionId(session.id);
+    setRestoredSourceLabel(session.sourceLabel);
+    setStatusMsg(`Geri yüklendi: ${session.sourceLabel}`);
+  }, []);
 
   const handleGlobalTrySample = useCallback(() => {
     setActiveSection('kontrol');
@@ -146,6 +191,36 @@ export default function App() {
                   onRunAnalysis={handleRunAnalysis}
                   isAnalyzing={isAnalyzing}
                   onNavigate={navigateTo}
+                  restoredSourceLabel={restoredSourceLabel}
+                  recentSessions={
+                    <>
+                      <label className="flex items-start gap-2.5 text-sm text-stone-600 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={keepHistory}
+                          onChange={(e) => {
+                            setKeepHistory(e.target.checked);
+                            localStorage.setItem(KEEP_HISTORY_KEY, e.target.checked ? '1' : '0');
+                          }}
+                          className="mt-0.5 h-4 w-4 accent-[#0F766E]"
+                        />
+                        <span>
+                          Sonraki analizlerimi bu tarayıcıda sakla (son 3, CV metni dahil). Ortak bilgisayarda
+                          işaretleme.
+                        </span>
+                      </label>
+                      <RecentSessionsBar
+                        sessions={savedSessions}
+                        activeSessionId={activeSessionId}
+                        onRestore={handleRestoreSession}
+                        onDelete={(id) => setSavedSessions(deleteSavedSession(id))}
+                        onClearAll={() => {
+                          clearSavedSessions();
+                          setSavedSessions([]);
+                        }}
+                      />
+                    </>
+                  }
                 />
               )}
 
