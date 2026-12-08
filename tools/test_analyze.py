@@ -109,6 +109,13 @@ class AnalyzeTest(unittest.TestCase):
         self.assertEqual([s["kind"] for s in r["fields"]["sections"]], ["ozet", "deneyim", "egitim", "yetenek", "dil"])
         self.assertNotIn("başlığı bulunamadı", messages(r))
 
+    def test_partly_joined_spaced_heading_and_project_title(self):
+        r = run("Ada Deneme\nada@example.com\nİŞ D E N E Y İ M İ\nProje Takım Lideri\nOcak 2021 - Günümüz\n"
+                "G Ö R E V  A L I N A N  P R O J E L E R\n" + "kelime " * 30)
+        self.assertEqual([s["kind"] for s in r["fields"]["sections"]], ["deneyim", "proje"])
+        self.assertEqual(r["fields"]["experiences"][0]["title"], "Proje Takım Lideri")
+        self.assertNotIn("'Deneyim' başlığı", messages(r))
+
     def test_columns(self):
         two = [[1, x, 800 - 15 * i, 180, 600, "sütun metni burada yazıyor"] for i in range(20) for x in (40, 320)]
         one = [[1, 40, 800 - 15 * i, 500, 600, "tek sütun uzun satır metni"] for i in range(30)]

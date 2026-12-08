@@ -43,7 +43,7 @@ HEADINGS = [  # (tür, başlıkta aranan ifadeler) — sıra önemli
     ("egitim", ats_check.SECTIONS["Eğitim"]),
     ("yetenek", ats_check.SECTIONS["Yetenekler"]),
     ("sertifika", ["sertifika", "certific", "kurslar", "courses"]),
-    ("proje", ["proje", "project"]),
+    ("proje", ["projeler", "projects"]),  # tekil "proje" unvanları da yakalar: "Proje Takım Lideri"
     ("dil", ["diller", "yabancı dil", "languages"]),
     ("referans", ["referans", "reference"]),
     ("diger", ["ek bilgi", "additional", "ilgi alan", "hobi", "interests", "gönüllü", "volunteer", "ödül", "award", "iletişim", "contact"]),

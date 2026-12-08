@@ -138,9 +138,12 @@ def load(path: str) -> tuple[str, int | None, list[tuple[bool, str]]]:
 # ---------- Kontroller ----------
 
 def unspace(line: str) -> str:
-    """Harf aralığı açılmış satırı birleştirir: 'E Ğ İ T İ M' → 'EĞİTİM'. Kelime sınırı geri gelmez."""
-    text = line.strip()
-    return "".join(text.split()) if re.fullmatch(r"(?:[^\W\d_]\s+){3,}[^\W\d_]", text) else line
+    """Harf aralığı açılmış satırı birleştirir: 'E Ğ İ T İ M' → 'EĞİTİM'. Kelime sınırı geri gelmez.
+    pypdf bazı harfleri bitişik verir ('İŞ D E N E Y İ M İ'); çoğunluk tek harfse yine aralıklı sayılır."""
+    parts = line.split()
+    spaced = len(parts) >= 4 and all(p.isalpha() and len(p) <= 2 for p in parts) \
+        and 2 * sum(len(p) == 1 for p in parts) > len(parts)
+    return "".join(parts) if spaced else line
 
 
 def has_section(low: str, keys: list[str]) -> bool:
