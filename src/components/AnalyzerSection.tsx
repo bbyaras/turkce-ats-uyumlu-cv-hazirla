@@ -20,6 +20,7 @@ import { ResultsDashboard } from './ResultsDashboard';
 import { SuggestedKeywordsPanel } from './SuggestedKeywordsPanel';
 import { applyKeywordToCvText, type SuggestedKeywordItem } from '../engine/keywordSuggestions';
 import { EditorialImage } from './EditorialImage';
+import { JobUrlField } from './JobUrlField';
 import type { NavSection } from './Header';
 
 interface AnalyzerSectionProps {
@@ -494,6 +495,13 @@ export function AnalyzerSection({
                 onChange={(e) => void handleJobFileSelected(e.target.files?.[0] ?? null)}
               />
             </div>
+
+            <JobUrlField
+              onText={(text) => {
+                setJobText(text);
+                setResult(null);
+              }}
+            />
 
             <textarea
               id="job-text"

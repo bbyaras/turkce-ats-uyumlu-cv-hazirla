@@ -52,7 +52,7 @@ const FAQ_ITEMS: FaqItem[] = [
     category: 'privacy',
     question: 'CV dosyam ve iş ilanı metni sunucuya yükleniyor mu?',
     answer:
-      'Hayır. CV dosyanız ve iş ilanı metniniz cihazınızdan çıkmaz; PDF/DOCX okuma ve analiz tamamen tarayıcınızda çalışır. Yalnızca analiz kütüphaneleri jsDelivr ve PyPI’den indirilir. Saklama kutusunu işaretlerseniz son 3 analiziniz (CV metni dahil) yalnızca bu tarayıcıda tutulur; “Geçmişi temizle” ile silebilirsiniz.',
+      'Hayır. CV dosyanız ve iş ilanı metniniz cihazınızdan çıkmaz; PDF/DOCX okuma ve analiz tamamen tarayıcınızda çalışır. Yalnızca analiz kütüphaneleri jsDelivr ve PyPI’den indirilir; ilanı bağlantıdan çekerseniz tarayıcınız ilanın bulunduğu siteye doğrudan istek gönderir. Saklama kutusunu işaretlerseniz son 3 analiziniz (CV metni dahil) yalnızca bu tarayıcıda tutulur; “Geçmişi temizle” ile silebilirsiniz.',
   },
   {
     id: 'kvkk-photo',
