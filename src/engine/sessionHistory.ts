@@ -172,7 +172,7 @@ export function saveAnalysisSession(
   const id =
     matchingIndex >= 0
       ? existing[matchingIndex].id
-      : `sess_${now.getTime().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      : `sess_${now.getTime().toString(36)}`;
 
   const saved: SavedAnalysisSession = {
     id,
