@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 
-export type NavSection = 'kontrol' | 'karsilastir' | 'rehber' | 'liste' | 'sablonlar';
+export type NavSection = 'kontrol' | 'karsilastir' | 'rehber' | 'liste' | 'sablonlar' | 'sss';
 
 interface HeaderProps {
   activeSection: NavSection;
@@ -16,6 +16,7 @@ const NAV_ITEMS: Array<{ id: NavSection; label: string }> = [
   { id: 'rehber', label: 'ATS rehberi' },
   { id: 'liste', label: 'Kontrol listesi' },
   { id: 'sablonlar', label: 'Şablonlar' },
+  { id: 'sss', label: 'SSS' },
 ];
 
 export function Header({ activeSection, onNavigate, onTrySample }: HeaderProps) {
