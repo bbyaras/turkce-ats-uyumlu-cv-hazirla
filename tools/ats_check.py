@@ -137,24 +137,13 @@ def load(path: str) -> tuple[str, int | None, list[tuple[bool, str]]]:
 
 # ---------- Kontroller ----------
 
-def unspace(line: str) -> str:
-    """Harf aralığı açılmış satırı birleştirir: 'E Ğ İ T İ M' → 'EĞİTİM'. Kelime sınırı geri gelmez.
-    pypdf bazı harfleri bitişik verir ('İŞ D E N E Y İ M İ'); çoğunluk tek harfse yine aralıklı sayılır."""
-    parts = line.split()
-    spaced = len(parts) >= 4 and all(p.isalpha() and len(p) <= 2 for p in parts) \
-        and 2 * sum(len(p) == 1 for p in parts) > len(parts)
-    return "".join(parts) if spaced else line
-
-
 def has_section(low: str, keys: list[str]) -> bool:
     """Kısa (<=5 kelime) bir satırda başlık anahtar kelimesi geçiyorsa başlık sayılır."""
     keys = [fold(k) for k in keys]
     for line in low.splitlines():
         text = re.sub(r"^[\s#*_>]+|[\s*_:]+$", "", line)
-        joined = unspace(text)
-        wanted = keys if joined == text else [k.replace(" ", "") for k in keys]
-        if joined and not joined.startswith(("-", "•")) and len(joined.split()) <= 5 \
-                and any(k in joined for k in wanted):
+        if text and not text.startswith(("-", "•")) and len(text.split()) <= 5 \
+                and any(k in text for k in keys):
             return True
     return False
 
@@ -206,7 +195,7 @@ def layout_warnings(raw: str) -> list[tuple[bool, str]]:
         return []
 
     def is_heading(line: str) -> bool:
-        return line.isupper() and len(unspace(line).split()) <= 5
+        return line.isupper() and len(line.split()) <= 5
 
     out = []
     for i in range(len(pages) - 1):

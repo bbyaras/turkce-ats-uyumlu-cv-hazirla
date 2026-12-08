@@ -19,7 +19,7 @@
 ## Anahtar kelime
 - [ ] İlanın zorunlu gereksinimlerini inceledim
 - [ ] Sahip olduğum terimleri ilandaki yazımıyla kullandım
-- [ ] İlan eşleşme oranı kabul edilebilir seviyede
+- [ ] `python tools/ats_check.py cv.md ilan.txt` eşleşme oranı kabul edilebilir
 - [ ] Sahip olmadığım hiçbir beceriyi yazmadım
 
 ## Son test

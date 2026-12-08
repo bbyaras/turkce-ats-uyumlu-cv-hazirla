@@ -1,7 +1,6 @@
 // Analiz kuralları tools/*.py içinde tek yerde durur; tarayıcıda Pyodide ile çalıştırılır.
 import analyzePy from '../../tools/analyze.py?raw';
 import atsCheckPy from '../../tools/ats_check.py?raw';
-import buildPdfPy from '../../tools/build_pdf.py?raw';
 import type { AnalysisResult, PdfTextItemTuple } from './types';
 
 const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
@@ -23,17 +22,13 @@ function python(): Promise<PyodideApi> {
     const py: PyodideApi = await lib.loadPyodide({ indexURL: PYODIDE });
     py.FS.writeFile('ats_check.py', atsCheckPy);
     py.FS.writeFile('analyze.py', analyzePy);
-    py.FS.writeFile('build_pdf.py', buildPdfPy);
     py.runPython(`
 import json, sys
 sys.path.insert(0, ".")
-import analyze, build_pdf
+import analyze
 
 def run_analyze(path, job, items):
     return json.dumps(analyze.analyze(path, job, json.loads(items)), ensure_ascii=False)
-
-def run_md_to_html(md, font):
-    return build_pdf.md_to_html(md, 'Ad_Soyad_CV', float(font), justify=True)
 `);
     return py;
   })().catch((e) => {
@@ -61,10 +56,12 @@ export interface PythonInput {
   pdfItems: PdfTextItemTuple[];
 }
 
+let fileSeq = 0;
+
 export async function analyzeWithPython({ ext, data, jobText, pdfItems }: PythonInput): Promise<AnalysisResult> {
   const py = await python();
   if (ext === 'pdf') await pypdf(py);
-  const path = `cv.${ext}`;
+  const path = `cv_${++fileSeq}.${ext}`;
   py.FS.writeFile(path, data);
   const run = py.globals.get('run_analyze');
   try {
@@ -78,16 +75,5 @@ export async function analyzeWithPython({ ext, data, jobText, pdfItems }: Python
   } finally {
     run.destroy();
     py.FS.unlink(path);
-  }
-}
-
-// Markdown CV'den yazdırmaya hazır HTML üretir (tools/build_pdf.py).
-export async function mdToHtml(md: string, fontSize: number): Promise<string> {
-  const py = await python();
-  const run = py.globals.get('run_md_to_html');
-  try {
-    return run(md, String(fontSize));
-  } finally {
-    run.destroy();
   }
 }

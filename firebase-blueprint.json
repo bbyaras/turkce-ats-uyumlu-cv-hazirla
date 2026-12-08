@@ -1,0 +1,221 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account profile and career preferences for CV Röntgeni.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in the account menu.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address (private PII).",
+          "minLength": 3,
+          "maxLength": 254,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional avatar photo URL from Google Auth.",
+          "maxLength": 500
+        },
+        "targetRole": {
+          "type": "string",
+          "description": "Optional target job title or career focus set during registration or profile editing.",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoURL",
+        "targetRole",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedAnalysisRecord": {
+      "title": "SavedAnalysisRecord",
+      "description": "Cloud-synced CV and job description analysis record owned by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sourceLabel": {
+          "type": "string",
+          "description": "Filename or candidate label for the analyzed CV.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "fileExt": {
+          "type": "string",
+          "description": "Source file extension.",
+          "enum": ["pdf", "docx", "md", "txt"]
+        },
+        "cvText": {
+          "type": "string",
+          "description": "Plain or Markdown CV text stored for returning to the analysis without re-uploading.",
+          "minLength": 1,
+          "maxLength": 30000
+        },
+        "jobInputMode": {
+          "type": "string",
+          "description": "Whether the job description was pasted as content or fetched from a link.",
+          "enum": ["content", "link"]
+        },
+        "jobText": {
+          "type": "string",
+          "description": "Optional job posting text.",
+          "maxLength": 15000
+        },
+        "jobUrl": {
+          "type": "string",
+          "description": "Optional job posting URL when link mode was used.",
+          "maxLength": 500
+        },
+        "jobPreview": {
+          "type": "string",
+          "description": "Short single-line job title or domain preview.",
+          "maxLength": 80
+        },
+        "score": {
+          "type": "number",
+          "description": "ATS readiness score between 0 and 100."
+        },
+        "hasJobMatch": {
+          "type": "boolean",
+          "description": "Whether job keyword matching was computed for this analysis."
+        },
+        "jobMatchPercent": {
+          "type": "number",
+          "description": "Job keyword match percentage between 0 and 100 (0 when hasJobMatch is false)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the analysis record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the analysis record was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "sourceLabel",
+        "fileExt",
+        "cvText",
+        "jobInputMode",
+        "jobText",
+        "jobUrl",
+        "jobPreview",
+        "score",
+        "hasJobMatch",
+        "jobMatchPercent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Support or feedback message submitted via the Bize Ulaşın form by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the sender.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Sender full name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Sender email address.",
+          "minLength": 3,
+          "maxLength": 254,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Message topic category.",
+          "enum": ["genel", "geri-bildirim", "hata", "is-birligi"]
+        },
+        "message": {
+          "type": "string",
+          "description": "Message body.",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was submitted."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "email",
+        "subject",
+        "message",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private account profile document for each registered user, readable and writable only by the owner."
+    },
+    "/users/{userId}/analyses/{analysisId}": {
+      "schema": {
+        "$ref": "#/entities/SavedAnalysisRecord"
+      },
+      "description": "Private subcollection of saved CV analysis sessions owned by the parent user."
+    },
+    "/users/{userId}/contactMessages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ContactMessage"
+      },
+      "description": "Private subcollection of Bize Ulaşın contact messages submitted by the parent user."
+    }
+  }
+}

@@ -101,21 +101,6 @@ class AnalyzeTest(unittest.TestCase):
             self.assertIn("üst/alt bilgisinde", found)
             self.assertNotIn("E-posta adresi bulunamadı", found)
 
-    def test_spaced_headings_and_leading_page_number(self):
-        r = run("1 / 5\nAda Deneme\nada@example.com\n\nP R O F E S Y O N E L Ö Z E T\nMetin.\n"
-                "İ Ş D E N E Y İ M İ\nUzman\nOcak 2021 - Günümüz\nE Ğ İ T İ M\nLisans\n"
-                "Y E T E N E K L E R\nPython\nY A B A N C I D İ L\n" + "kelime " * 30)
-        self.assertEqual(r["fields"]["name"], "Ada Deneme")
-        self.assertEqual([s["kind"] for s in r["fields"]["sections"]], ["ozet", "deneyim", "egitim", "yetenek", "dil"])
-        self.assertNotIn("başlığı bulunamadı", messages(r))
-
-    def test_partly_joined_spaced_heading_and_project_title(self):
-        r = run("Ada Deneme\nada@example.com\nİŞ D E N E Y İ M İ\nProje Takım Lideri\nOcak 2021 - Günümüz\n"
-                "G Ö R E V  A L I N A N  P R O J E L E R\n" + "kelime " * 30)
-        self.assertEqual([s["kind"] for s in r["fields"]["sections"]], ["deneyim", "proje"])
-        self.assertEqual(r["fields"]["experiences"][0]["title"], "Proje Takım Lideri")
-        self.assertNotIn("'Deneyim' başlığı", messages(r))
-
     def test_columns(self):
         two = [[1, x, 800 - 15 * i, 180, 600, "sütun metni burada yazıyor"] for i in range(20) for x in (40, 320)]
         one = [[1, 40, 800 - 15 * i, 500, 600, "tek sütun uzun satır metni"] for i in range(30)]

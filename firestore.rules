@@ -1,0 +1,288 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Global Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isEmailVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasUserProfile(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // --- Validation Blueprints (synchronized with firebase-blueprint.json) ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'targetRole',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'targetRole',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.photoURL is string
+        && data.photoURL.size() <= 500
+        && data.targetRole is string
+        && data.targetRole.size() <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedAnalysis(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'sourceLabel',
+          'fileExt',
+          'cvText',
+          'jobInputMode',
+          'jobText',
+          'jobUrl',
+          'jobPreview',
+          'score',
+          'hasJobMatch',
+          'jobMatchPercent',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'sourceLabel',
+          'fileExt',
+          'cvText',
+          'jobInputMode',
+          'jobText',
+          'jobUrl',
+          'jobPreview',
+          'score',
+          'hasJobMatch',
+          'jobMatchPercent',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.sourceLabel is string
+        && data.sourceLabel.size() >= 1
+        && data.sourceLabel.size() <= 80
+        && data.fileExt is string
+        && data.fileExt in ['pdf', 'docx', 'md', 'txt']
+        && data.cvText is string
+        && data.cvText.size() >= 1
+        && data.cvText.size() <= 30000
+        && data.jobInputMode is string
+        && data.jobInputMode in ['content', 'link']
+        && data.jobText is string
+        && data.jobText.size() <= 15000
+        && data.jobUrl is string
+        && data.jobUrl.size() <= 500
+        && data.jobPreview is string
+        && data.jobPreview.size() <= 80
+        && (data.score is int || data.score is float)
+        && data.score >= 0
+        && data.score <= 100
+        && data.hasJobMatch is bool
+        && (data.jobMatchPercent is int || data.jobMatchPercent is float)
+        && data.jobMatchPercent >= 0
+        && data.jobMatchPercent <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactMessage(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'name',
+          'email',
+          'subject',
+          'message',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'name',
+          'email',
+          'subject',
+          'message',
+          'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 80
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.subject is string
+        && data.subject in ['genel', 'geri-bildirim', 'hata', 'is-birligi']
+        && data.message is string
+        && data.message.size() >= 10
+        && data.message.size() <= 2000
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection: /users/{userId} (Strict PII Isolation, owner-only) ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && request.auth.token.email is string
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update editable profile details
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'targetRole',
+            'photoURL',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && existing().uid == request.auth.uid;
+
+      // --- Subcollection: /users/{userId}/analyses/{analysisId} (Master Gate) ---
+      match /analyses/{analysisId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && isValidSavedAnalysis(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasUserProfile(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && isValidSavedAnalysis(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Refresh saved CV/job analysis record
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'sourceLabel',
+              'fileExt',
+              'cvText',
+              'jobInputMode',
+              'jobText',
+              'jobUrl',
+              'jobPreview',
+              'score',
+              'hasJobMatch',
+              'jobMatchPercent',
+              'updatedAt'
+            ])
+          )
+          && hasUserProfile(userId);
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // --- Subcollection: /users/{userId}/contactMessages/{messageId} (Master Gate) ---
+      match /contactMessages/{messageId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(messageId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(messageId)
+          && isValidContactMessage(incoming(), userId)
+          && incoming().createdAt == request.time
+          && hasUserProfile(userId);
+
+        allow update: if false;
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(messageId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}
