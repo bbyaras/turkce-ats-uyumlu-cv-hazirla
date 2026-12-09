@@ -2,12 +2,21 @@ import SAMPLE_CV_TR from '../../templates/cv-tr.md?raw';
 import SAMPLE_CV_SATIS from '../../templates/cv-satis-tr.md?raw';
 import SAMPLE_CV_EN from '../../templates/cv-en.md?raw';
 import SAMPLE_CV_HTML from '../../templates/cv.html?raw';
+import SAMPLE_CV_YENI_MEZUN from '../../templates/cv-yeni-mezun-tr.md?raw';
+import SAMPLE_CV_URUN from '../../templates/cv-urun-yoneticisi-tr.md?raw';
+import SAMPLE_CV_VERI from '../../templates/cv-veri-analisti-tr.md?raw';
+import SAMPLE_CV_PAZARLAMA from '../../templates/cv-pazarlama-tr.md?raw';
+import SAMPLE_CV_TASARIM from '../../templates/cv-ui-ux-tasarim-tr.md?raw';
+import SAMPLE_CV_FINANS from '../../templates/cv-finans-tr.md?raw';
 import SAMPLE_JOB_TR from '../../examples/ilan.txt?raw';
 import CHECKLIST_MD from '../../docs/kontrol-listesi.md?raw';
 
 export { SAMPLE_CV_TR, SAMPLE_JOB_TR };
 
+export type TemplateCategory = 'all' | 'tech' | 'business' | 'marketing-design' | 'entry' | 'global-html';
+
 export interface CvTemplateItem {
+  category: Exclude<TemplateCategory, 'all'>;
   id: string;
   title: string;
   subtitle: string;
@@ -22,6 +31,7 @@ export interface CvTemplateItem {
 export const CV_TEMPLATES: CvTemplateItem[] = [
   {
     id: 'cv-tr',
+    category: 'tech',
     title: 'Türkçe CV — Yazılım Örneği',
     subtitle: 'Backend / yazılım mühendisliği için tek sütunlu, ölçülebilir metrikli standart Markdown şablonu.',
     filename: 'cv-tr.md',
@@ -32,7 +42,80 @@ export const CV_TEMPLATES: CvTemplateItem[] = [
     canAnalyzeDirectly: true,
   },
   {
+    id: 'cv-yeni-mezun-tr',
+    title: 'Türkçe CV — Yeni Mezun & Stajyer',
+    subtitle: 'Eğitim, üniversite projeleri ve staj deneyimini öne çıkaran öğrenci ve yeni mezun şablonu.',
+    filename: 'cv-yeni-mezun-tr.md',
+    format: 'Markdown',
+    language: 'Türkçe',
+    roleArea: 'Yeni Mezun & Staj',
+    category: 'entry',
+    content: SAMPLE_CV_YENI_MEZUN,
+    canAnalyzeDirectly: true,
+  },
+  {
+    id: 'cv-urun-tr',
+    title: 'Türkçe CV — Ürün Yöneticisi (PM)',
+    subtitle: 'Yol haritası, ARR/dönüşüm metrikleri ve A/B testi odaklı ürün yönetimi şablonu.',
+    filename: 'cv-urun-yoneticisi-tr.md',
+    format: 'Markdown',
+    language: 'Türkçe',
+    roleArea: 'Ürün Yönetimi',
+    category: 'business',
+    content: SAMPLE_CV_URUN,
+    canAnalyzeDirectly: true,
+  },
+  {
+    id: 'cv-veri-tr',
+    title: 'Türkçe CV — Veri Analisti',
+    subtitle: 'SQL, Python, Power BI ve iş etkisi metriklerini vurgulayan veri analitiği şablonu.',
+    filename: 'cv-veri-analisti-tr.md',
+    format: 'Markdown',
+    language: 'Türkçe',
+    roleArea: 'Veri & Analitik',
+    category: 'tech',
+    content: SAMPLE_CV_VERI,
+    canAnalyzeDirectly: true,
+  },
+  {
+    id: 'cv-pazarlama-tr',
+    title: 'Türkçe CV — Dijital Pazarlama & Büyüme',
+    subtitle: 'ROAS, SEO, CAC ve bütçe yönetimi sonuçlarına odaklanan performans pazarlama şablonu.',
+    filename: 'cv-pazarlama-tr.md',
+    format: 'Markdown',
+    language: 'Türkçe',
+    roleArea: 'Pazarlama & Büyüme',
+    category: 'marketing-design',
+    content: SAMPLE_CV_PAZARLAMA,
+    canAnalyzeDirectly: true,
+  },
+  {
+    id: 'cv-tasarim-tr',
+    title: 'Türkçe CV — UI/UX Ürün Tasarımcısı',
+    subtitle: 'Tasarım sistemleri, kullanıcı araştırması ve erişilebilirlik odaklı ATS uyumlu tasarım CV’si.',
+    filename: 'cv-ui-ux-tasarim-tr.md',
+    format: 'Markdown',
+    language: 'Türkçe',
+    roleArea: 'Tasarım & UX',
+    category: 'marketing-design',
+    content: SAMPLE_CV_TASARIM,
+    canAnalyzeDirectly: true,
+  },
+  {
+    id: 'cv-finans-tr',
+    title: 'Türkçe CV — Finans & Raporlama',
+    subtitle: 'FP&A, UFRS/TFRS, SAP FI/CO ve maliyet optimizasyonu odaklı finans uzmanlığı şablonu.',
+    filename: 'cv-finans-tr.md',
+    format: 'Markdown',
+    language: 'Türkçe',
+    roleArea: 'Finans & Mali İşler',
+    category: 'business',
+    content: SAMPLE_CV_FINANS,
+    canAnalyzeDirectly: true,
+  },
+  {
     id: 'cv-satis-tr',
+    category: 'business',
     title: 'Türkçe CV — Satış / Saha Örneği',
     subtitle: 'Bölge satış, bayi yönetimi ve Türkiye saha ilanlarına uygun Ek Bilgiler bölümü içeren şablon.',
     filename: 'cv-satis-tr.md',
@@ -44,6 +127,7 @@ export const CV_TEMPLATES: CvTemplateItem[] = [
   },
   {
     id: 'cv-en',
+    category: 'global-html',
     title: 'İngilizce CV — Uluslararası',
     subtitle: 'Global teknoloji şirketleri ve İngilizce ilanlar için standart başlıklarla hazırlanmış şablon.',
     filename: 'cv-en.md',
@@ -55,6 +139,7 @@ export const CV_TEMPLATES: CvTemplateItem[] = [
   },
   {
     id: 'cv-html',
+    category: 'global-html',
     title: 'Yazdırmaya Hazır HTML Şablonu',
     subtitle: 'Tarayıcıdan doğrudan A4 PDF olarak kaydedilebilen, tek sütunlu ve temiz CSS kurallı HTML dosyası.',
     filename: 'cv.html',
