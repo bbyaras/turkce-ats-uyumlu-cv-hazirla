@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Check, Copy, Download, Eye, ScanSearch, X } from 'lucide-react';
-import { CV_TEMPLATES, type CvTemplateItem } from '../data/content';
+import { CV_TEMPLATES, type CvTemplateItem, type TemplateCategory } from '../data/content';
 import { EditorialImage } from './EditorialImage';
 
 interface TemplatesSectionProps {
@@ -11,16 +11,40 @@ interface TemplatesSectionProps {
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const TEMPLATES_BANNER_IMG = '/src/assets/images/templates_paper_craft_1796242805228.jpg';
 
+const CATEGORY_TABS: Array<{ id: TemplateCategory; label: string }> = [
+  { id: 'all', label: 'Tümü' },
+  { id: 'tech', label: 'Teknoloji & Veri' },
+  { id: 'business', label: 'İş, Ürün & Finans' },
+  { id: 'marketing-design', label: 'Pazarlama & Tasarım' },
+  { id: 'entry', label: 'Yeni Mezun & Staj' },
+  { id: 'global-html', label: 'İngilizce & HTML' },
+];
+
 const MINI_PREVIEWS: Record<string, { heading: string; role: string; accent: string }> = {
   'cv-tr': { heading: 'AD SOYAD', role: 'Kıdemli Yazılım Mühendisi · Python · AWS', accent: 'bg-[#0F766E]' },
+  'cv-yeni-mezun-tr': { heading: 'AD SOYAD', role: 'Bilgisayar Müh. Yeni Mezun · Staj & Projeler', accent: 'bg-[#0D9488]' },
+  'cv-urun-tr': { heading: 'AD SOYAD', role: 'Kıdemli Ürün Yöneticisi · ARR · A/B Testi', accent: 'bg-[#0C2127]' },
+  'cv-veri-tr': { heading: 'AD SOYAD', role: 'Kıdemli Veri Analisti · SQL · Power BI · Python', accent: 'bg-[#0F766E]' },
+  'cv-pazarlama-tr': { heading: 'AD SOYAD', role: 'Dijital Pazarlama Uzmanı · ROAS · SEO · GA4', accent: 'bg-[#C26D2D]' },
+  'cv-tasarim-tr': { heading: 'AD SOYAD', role: 'UI/UX Ürün Tasarımcısı · Figma · Design System', accent: 'bg-[#115E59]' },
+  'cv-finans-tr': { heading: 'AD SOYAD', role: 'Kıdemli Finans Uzmanı · FP&A · UFRS · SAP', accent: 'bg-[#1E3A4C]' },
   'cv-satis-tr': { heading: 'AD SOYAD', role: 'Bölge Satış Müdürü · CRM · Bayi Ağı', accent: 'bg-[#B45309]' },
-  'cv-en': { heading: 'FIRST LAST', role: 'Senior Software Engineer · FastAPI', accent: 'bg-[#0C2127]' },
+  'cv-en': { heading: 'FIRST LAST', role: 'Senior Software Engineer · FastAPI · AWS', accent: 'bg-[#0C2127]' },
   'cv-html': { heading: 'A4 YAZDIRMA HTML', role: 'Tek Sütunlu Temiz Baskı CSS Düzeni', accent: 'bg-[#115E59]' },
 };
 
 export function TemplatesSection({ onLoadIntoAnalyzer }: TemplatesSectionProps) {
+  const [activeCategory, setActiveCategory] = useState<TemplateCategory>('all');
   const [previewItem, setPreviewItem] = useState<CvTemplateItem | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const visibleTemplates = useMemo(
+    () =>
+      activeCategory === 'all'
+        ? CV_TEMPLATES
+        : CV_TEMPLATES.filter((t) => t.category === activeCategory),
+    [activeCategory],
+  );
 
   const handleDownload = (tpl: CvTemplateItem) => {
     const mime = tpl.format === 'HTML' ? 'text/html;charset=utf-8' : 'text/markdown;charset=utf-8';
@@ -68,14 +92,46 @@ export function TemplatesSection({ onLoadIntoAnalyzer }: TemplatesSectionProps) 
             Temiz, tek sütunlu CV şablonları
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-teal-50/90 sm:text-base">
-            Şablonlar ve rehber, İK uzmanları tarafından kontrol edilmektedir. Dilediğin şablonu
+            Dilediğin şablonu
             önizleyebilir, indirebilir veya tek tıkla analiz aracında deneyebilirsin.
           </p>
         </div>
       </header>
 
+      {/* Category filter bar */}
+      <div
+        role="tablist"
+        aria-label="Şablon kategorileri"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DFD9CC] bg-white px-5 py-3.5"
+      >
+        <div className="flex flex-wrap gap-2">
+          {CATEGORY_TABS.map((cat) => {
+            const active = activeCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#0C2127] text-white'
+                    : 'border border-[#E6E1D6] bg-[#FAF8F4] text-stone-700 hover:border-[#CFC8B9] hover:text-[#0C2127]'
+                }`}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
+        </div>
+        <span className="font-mono text-xs text-stone-500 tabular-nums">
+          {visibleTemplates.length} şablon
+        </span>
+      </div>
+
       <div className="grid gap-6 md:grid-cols-2">
-        {CV_TEMPLATES.map((tpl, idx) => {
+        {visibleTemplates.map((tpl, idx) => {
           const mini = MINI_PREVIEWS[tpl.id] ?? {
             heading: tpl.title,
             role: tpl.roleArea,
