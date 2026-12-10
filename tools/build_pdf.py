@@ -124,10 +124,12 @@ def main() -> int:
     except PermissionError:
         print(f"{pdf} başka bir programda açık; kapatıp tekrar dene veya --out ile farklı bir ad ver.")
         return 1
+    # __COMPAT_LAYER varsa Edge kendini yeniden başlatıp PDF yazılmadan hemen dönüyor
+    env = {k: v for k, v in os.environ.items() if k != "__COMPAT_LAYER"}
     with tempfile.TemporaryDirectory() as profile:  # çalışan tarayıcıyla çakışmasın
         subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
                         f"--user-data-dir={profile}", f"--print-to-pdf={pdf}", page.as_uri()],
-                       capture_output=True, timeout=90)
+                       capture_output=True, timeout=90, env=env)
     if pdf.exists() and pdf.stat().st_size > 0:
         print(f"PDF : {pdf} ({pdf.stat().st_size // 1024} KB)")
         print("Sonraki adım: python tools/ats_check.py", pdf, "[ilan.txt]")
