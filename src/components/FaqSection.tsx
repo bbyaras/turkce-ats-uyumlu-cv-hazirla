@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, HelpCircle, MessageSquare, Search } from 'lucide-react';
+import { ChevronDown, HelpCircle, Search } from 'lucide-react';
 
 type FaqCategory = 'all' | 'ats' | 'privacy' | 'files';
 
@@ -179,7 +179,7 @@ export function FaqSection({ onGoToAnalyzer }: FaqSectionProps) {
               Aramanızla eşleşen soru bulunamadı.
             </p>
             <p className="mt-1 text-xs text-stone-500">
-              Farklı bir anahtar kelime deneyebilir veya GitHub üzerinden sorabilirsiniz.
+              Farklı bir anahtar kelime deneyebilirsiniz.
             </p>
           </div>
         ) : (
@@ -224,25 +224,16 @@ export function FaqSection({ onGoToAnalyzer }: FaqSectionProps) {
       {/* Bottom CTA Strip */}
       <section className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#DFD9CC] bg-[#FAF8F4] p-6 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-base font-bold text-[#0C2127]">Aradığın yanıtı bulamadın mı?</h2>
+          <h2 className="text-base font-bold text-[#0C2127]">CV&apos;ni şimdi analiz et</h2>
           <p className="mt-1 text-sm text-stone-600">
-            Önerini veya sorununu GitHub üzerinden iletebilirsin; yazdıkların herkese açık olur.
+            Dosyan tarayıcında incelenir; hiçbir sunucuya gönderilmez.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <a
-            href="https://github.com/bbyaras/turkce-ats-uyumlu-cv-hazirla/issues"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] cursor-pointer"
-          >
-            <MessageSquare className="h-4 w-4" aria-hidden="true" />
-            GitHub’da sor
-          </a>
           <button
             type="button"
             onClick={onGoToAnalyzer}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#D4CEC0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0C2127] transition-colors hover:bg-[#F5F2EB] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] cursor-pointer"
           >
             CV Analizine Dön
           </button>
