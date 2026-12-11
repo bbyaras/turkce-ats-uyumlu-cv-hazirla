@@ -136,6 +136,30 @@ class AnalyzeTest(unittest.TestCase):
                                            "Proje Yöneticisi, Şirket A"])
         self.assertEqual(build_pdf.plain_to_md("# Ad\n## Eğitim"), "# Ad\n## Eğitim")  # Markdown'a dokunmaz
         self.assertIn("<h2>İŞ DENEYİMİ</h2>", build_pdf.md_to_html("Ada\n\nİş Deneyimi\n- x", "t", lang="tr"))
+    def test_missing_keyword_shown_without_suffix(self):
+        import ats_check
+        for w, base in [("iletişimi", "iletişim"), ("yönetimi", "yönetim"), ("akademi", "akademi"),
+                        ("compiler", "compiler"), ("kubernetes", "kubernetes")]:
+            self.assertEqual(ats_check.base_form(w), base)
+        _, missing, _ = ats_check.keyword_match("Python", "Güçlü iletişimi olan, Kubernetes ve takım iletişim becerisi")
+        self.assertIn("iletişim", missing)
+        self.assertNotIn("iletişimi", missing)
+
+    def test_phone_missing_weighs_more(self):
+        no_phone = (ROOT / "templates" / "cv-tr.md").read_text(encoding="utf-8").replace("+90 5XX XXX XX XX | ", "")
+        r = run(no_phone)
+        self.assertEqual(next(f["points"] for f in r["findings"] if f["message"].startswith("Telefon")), 30)
+        self.assertLessEqual(r["score"], 88)
+
+    def test_date_gap_and_reversed(self):
+        cv = ("Ada Deneme\nada@ornek.com | +90 532 000 00 00\n\nÖzet\nBackend geliştirici.\n\nİş Deneyimi\n"
+              "Geliştirici, A\n03/2022 - Günümüz\n- API yazdım, süreyi %30 kısalttım\n"
+              "Geliştirici, B\n01/2019 - 06/2021\n- Rapor süresini 2 saatten 10 dakikaya indirdim\n"
+              "Stajyer, C\nHaziran 2018 - Mart 2018\n- Test yazdım ve 40 hatayı düzelttim\n\nEğitim\nLisans\n\nYetenekler\nPython")
+        msgs = messages(run(cv))
+        self.assertIn("1 deneyimde bitiş tarihi başlangıçtan önce", msgs)
+        self.assertIn("1 boşluk var (en uzunu 8 ay)", msgs)  # 07/2021 - 02/2022
+        self.assertNotIn("boşluk", messages(run(cv.replace("01/2019 - 06/2021", "01/2019 - 12/2021"))))
 
 if __name__ == "__main__":
     unittest.main()

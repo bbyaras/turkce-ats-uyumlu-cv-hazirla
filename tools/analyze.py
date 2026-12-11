@@ -9,6 +9,7 @@ import json
 import re
 import sys
 import zipfile
+from datetime import date
 from pathlib import Path
 
 import ats_check
@@ -20,7 +21,7 @@ CRITICAL_CAP = 49  # kritik sorun varken genel puan bunu geçemez
 # ats_check uyarıları: mesajda geçen parça → (kategori, kesilen puan, düzeltme)
 STRUCTURE_RULES = [
     ("E-posta adresi", "okunabilirlik", 40, "E-postanı sayfanın gövdesine, en üste düz metin olarak yaz."),
-    ("Telefon numarası", "okunabilirlik", 15, "Telefonunu iletişim satırına ekle."),
+    ("Telefon numarası", "okunabilirlik", 30, "Telefonunu iletişim satırına ekle."),  # İK önce telefonla arar
     ("Tablo var", "okunabilirlik", 35, "Tabloyu kaldır; bilgileri tek sütunda alt alta yaz."),
     ("tablo var", "okunabilirlik", 35, "Tabloyu kaldır; bilgileri tek sütunda alt alta yaz."),
     ("Görsel var", "okunabilirlik", 20, "Görseli kaldır; içindeki bilgiyi metin olarak yaz."),
@@ -168,6 +169,58 @@ def experience_bullets(lines: list[str], fields: dict) -> list[tuple[str, list[i
     return [(t, n) for t, n in out if BULLET.match(lines[n[0] - 1].strip()) or len(t.split()) >= 6]
 
 
+_MONTH_NO = {k: i for i, ks in enumerate(
+    ["oca jan", "şub feb", "mar", "nis apr", "may", "haz jun", "tem jul", "ağu aug", "eyl sep", "eki oct", "kas nov", "ara dec"], 1)
+    for k in ks.split()}
+GAP_MONTHS = 6  # bundan uzun boşluk İK'nın dikkatini çeker
+
+
+def month_index(point: str, is_end: bool) -> int | None:
+    """'03/2022', 'Mart 2020', '2019', 'Günümüz' → yıl*12+ay. Ayı yazılmamışsa başlangıç Ocak, bitiş Aralık sayılır."""
+    low = lower_tr(point.strip(" ."))
+    if re.fullmatch(r"günümüz|halen|devam(?: ediyor)?|present|current|now", low):
+        today = date.today()
+        return today.year * 12 + today.month - 1
+    if not (y := re.search(r"(?:19|20)\d{2}", low)):
+        return None
+    month = None
+    if m := re.match(r"(\d{1,2})[./]", low):
+        month = int(m.group(1)) if 1 <= int(m.group(1)) <= 12 else None
+    elif m := re.match(r"([a-zçğıöşü]{3})", low):
+        month = _MONTH_NO.get(m.group(1))
+    return int(y.group()) * 12 + ((month or (12 if is_end else 1)) - 1)
+
+
+def date_findings(fields: dict) -> list[dict]:
+    spans, reversed_lines = [], []
+    for e in fields["experiences"]:
+        parts = re.split(r"\s*[-–—]\s*", e["date"], maxsplit=1)
+        if len(parts) != 2:
+            continue
+        start, end = month_index(parts[0], False), month_index(parts[1], True)
+        if start is None or end is None:
+            continue
+        if end < start:
+            reversed_lines.append(e["line"])
+        else:
+            spans.append((start, end, e["line"]))
+    out = []
+    if reversed_lines:
+        out.append(finding("yapi", "minor", f"{len(reversed_lines)} deneyimde bitiş tarihi başlangıçtan önce.",
+                           "Tarihleri kontrol et: önce başlangıç, sonra bitiş (03/2022 - 08/2024).", 8, reversed_lines))
+    gaps, latest_end = [], None
+    for start, end, line in sorted(spans):
+        if latest_end is not None and start - latest_end - 1 > GAP_MONTHS:
+            gaps.append((start - latest_end - 1, line))
+        latest_end = end if latest_end is None else max(latest_end, end)
+    if gaps:
+        out.append(finding("icerik", "minor",
+                           f"Deneyimler arasında {len(gaps)} boşluk var (en uzunu {max(g for g, _ in gaps)} ay).",
+                           f"{GAP_MONTHS} aydan uzun boşluklar İK'nın dikkatini çeker; eğitim, askerlik, serbest çalışma gibi "
+                           "bir açıklaman varsa kısa bir satırla yaz.", 5, [n for _, n in gaps]))
+    return out
+
+
 def has_number(text: str) -> bool:
     return bool(re.search(r"\d", re.sub(r"\b(?:19|20)\d{2}\b", "", text)))
 
@@ -180,6 +233,7 @@ def content_findings(lines: list[str], fields: dict) -> list[dict]:
                            "En üste hedef rolünü ve en güçlü yanlarını anlatan 2-3 cümlelik bir Özet ekle.", 10))
 
     bullets = experience_bullets(lines, fields)
+    out += date_findings(fields)
     if "deneyim" in kinds:
         if len(bullets) < 3:
             out.append(finding("icerik", "minor", f"Deneyim bölümünde {len(bullets)} madde okunabildi.",
