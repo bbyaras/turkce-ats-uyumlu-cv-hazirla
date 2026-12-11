@@ -249,7 +249,7 @@ export function ResultsDashboard({
               {result.capped &&
                 `CV'de kritik sorun varken puan en fazla ${result.score} gösterilir. Bu sınır olmasaydı puanın ${result.uncapped} olurdu. Kritik sorunu düzeltince sınır kalkar. `}
               {criticalCount > 0 ? `${criticalCount} kritik, ` : 'Kritik sorun yok, '}
-              {minorCount} küçük bulgu. İlan eşleşmesi bu puana dahil değil.
+              {minorCount} küçük bulgu.{result.job ? '' : ' İlan eşleşmesi bu puana dahil değil.'}
             </p>
 
             {/* Staggered Category Progress Bars */}
@@ -282,6 +282,36 @@ export function ResultsDashboard({
                 );
               })}
             </div>
+
+            {result.job && (
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('job');
+                  document
+                    .getElementById('result-tabs')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="mt-3.5 flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-[#EAE5DA] bg-[#FAF8F4] p-3.5 text-left text-xs transition-colors hover:border-[#0F766E]/40 cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2 font-medium text-stone-700">
+                  <Target className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                  İlan eşleşmesi
+                  <span
+                    className={`font-mono font-semibold tabular-nums ${scoreTone(result.job.percent).text}`}
+                  >
+                    %{result.job.percent}
+                  </span>
+                  <span className="text-stone-500">
+                    · {result.job.found.length}/{result.job.found.length + result.job.missing.length}{' '}
+                    anahtar kelime · puana dahil değil
+                  </span>
+                </span>
+                <span className="font-semibold text-[#0F766E]">
+                  {result.job.missing.length > 0 ? 'Eksikleri gör →' : 'Ayrıntıyı gör →'}
+                </span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -309,9 +339,10 @@ export function ResultsDashboard({
 
       {/* Animated Sliding Tab Bar */}
       <div
+        id="result-tabs"
         role="tablist"
         aria-label="Analiz detay sekmeleri"
-        className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-[#EFECE4]/90 p-1.5"
+        className="scroll-mt-20 flex flex-wrap items-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-[#EFECE4]/90 p-1.5"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;

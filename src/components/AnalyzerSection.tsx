@@ -274,7 +274,7 @@ export function AnalyzerSection({
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.08, ease: EASE_OUT }}
-          className="lg:col-span-6"
+          className="hidden lg:col-span-6 lg:block"
         >
           <HeroXrayDemo />
         </motion.div>
@@ -366,7 +366,7 @@ export function AnalyzerSection({
                     if (cvFileInputRef.current) cvFileInputRef.current.value = '';
                   }}
                   aria-label="Seçilen CV dosyasını kaldır"
-                  className="ml-2 inline-flex items-center gap-1 text-stone-500 hover:text-rose-600 cursor-pointer"
+                  className="ml-2 inline-flex min-h-11 items-center gap-1 text-stone-500 hover:text-rose-600 cursor-pointer sm:min-h-0"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                   Kaldır
@@ -380,7 +380,7 @@ export function AnalyzerSection({
                 type="button"
                 aria-expanded={pasteOpen}
                 onClick={() => setPasteOpen(!pasteOpen)}
-                className="flex w-full items-center justify-between text-left text-sm font-semibold text-[#0F766E] transition-colors hover:text-[#115E59] cursor-pointer"
+                className="flex min-h-11 w-full items-center justify-between text-left text-sm font-semibold text-[#0F766E] transition-colors hover:text-[#115E59] cursor-pointer sm:min-h-0"
               >
                 <span>Dosya yerine metin yapıştır</span>
                 <motion.span
@@ -475,7 +475,7 @@ export function AnalyzerSection({
               <button
                 type="button"
                 onClick={() => jobFileInputRef.current?.click()}
-                className="text-xs font-semibold text-[#0F766E] transition-colors hover:text-[#115E59] cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex min-h-11 items-center text-xs font-semibold text-[#0F766E] transition-colors hover:text-[#115E59] cursor-pointer whitespace-nowrap shrink-0 sm:min-h-0"
               >
                 TXT / MD yükle
               </button>
@@ -612,6 +612,13 @@ export function AnalyzerSection({
           </>
         )}
       </div>
+
+      {/* Mobilde röntgen önizlemesi yükleme alanının altında: kullanıcı önce dosyasını görür */}
+      {!result && (
+        <div className="lg:hidden">
+          <HeroXrayDemo />
+        </div>
+      )}
 
       {/* Editorial Visual Feature Strip — Airy rest section linking real app tools */}
       <section aria-label="Kaynaklar ve araçlar" className="border-t border-[#E5E0D5] pt-10">

@@ -71,7 +71,7 @@ export function HeroXrayDemo() {
             type="button"
             onClick={() => setAutoScan((v) => !v)}
             aria-label={autoScan ? 'Otomatik taramayı duraklat' : 'Otomatik taramayı başlat'}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#DCD6C8] bg-[#FAF8F4] px-2.5 py-1 text-xs font-medium text-[#0C2127] transition-colors hover:border-[#C7BFB0] hover:bg-stone-100 cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[#DCD6C8] bg-[#FAF8F4] px-3 py-1 text-xs sm:min-h-0 sm:px-2.5 font-medium text-[#0C2127] transition-colors hover:border-[#C7BFB0] hover:bg-stone-100 cursor-pointer whitespace-nowrap shrink-0"
           >
             {autoScan ? (
               <>

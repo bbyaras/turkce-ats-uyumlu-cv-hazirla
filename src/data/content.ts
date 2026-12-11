@@ -1,4 +1,4 @@
-import SAMPLE_CV_TR from '../../templates/cv-tr.md?raw';
+import CV_TR_TEMPLATE from '../../templates/cv-tr.md?raw';
 import SAMPLE_CV_SATIS from '../../templates/cv-satis-tr.md?raw';
 import SAMPLE_CV_EN from '../../templates/cv-en.md?raw';
 import SAMPLE_CV_HTML from '../../templates/cv.html?raw';
@@ -10,6 +10,9 @@ import SAMPLE_CV_TASARIM from '../../templates/cv-ui-ux-tasarim-tr.md?raw';
 import SAMPLE_CV_FINANS from '../../templates/cv-finans-tr.md?raw';
 import SAMPLE_JOB_TR from '../../examples/ilan.txt?raw';
 import CHECKLIST_MD from '../../docs/kontrol-listesi.md?raw';
+
+// Şablon yer tutucu telefonla gelir; örnek analizde gerçekçi bir numara kullanılır ki örnek tam puan alsın.
+const SAMPLE_CV_TR = CV_TR_TEMPLATE.replace('+90 5XX XXX XX XX', '+90 532 000 00 00');
 
 export { SAMPLE_CV_TR, SAMPLE_JOB_TR };
 
@@ -38,7 +41,7 @@ export const CV_TEMPLATES: CvTemplateItem[] = [
     format: 'Markdown',
     language: 'Türkçe',
     roleArea: 'Yazılım & Mühendislik',
-    content: SAMPLE_CV_TR,
+    content: CV_TR_TEMPLATE,
     canAnalyzeDirectly: true,
   },
   {
