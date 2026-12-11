@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 export type NavSection = 'kontrol' | 'karsilastir' | 'rehber' | 'liste' | 'sablonlar' | 'sss';
 
@@ -70,15 +70,6 @@ export function Header({ activeSection, onNavigate, onTrySample }: HeaderProps) 
               </a>
             );
           })}
-          <a
-            href="https://github.com/bbyaras/turkce-ats-uyumlu-cv-hazirla"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 py-2 text-sm font-medium text-stone-600 transition-colors duration-150 hover:text-[#0C2127] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
-          >
-            GitHub
-            <ArrowUpRight className="h-3.5 w-3.5 text-stone-400" aria-hidden="true" />
-          </a>
         </nav>
 
         {/* Zone 3: Single primary action button + mobile menu trigger */}
@@ -136,15 +127,6 @@ export function Header({ activeSection, onNavigate, onTrySample }: HeaderProps) 
                   </a>
                 );
               })}
-              <a
-                href="https://github.com/bbyaras/turkce-ats-uyumlu-cv-hazirla"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-100/70"
-              >
-                GitHub
-                <ArrowUpRight className="h-4 w-4 text-stone-400" aria-hidden="true" />
-              </a>
               <button
                 type="button"
                 onClick={() => {
