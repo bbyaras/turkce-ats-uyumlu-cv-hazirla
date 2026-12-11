@@ -16,3 +16,8 @@ inputs/
 output/
 node_modules/
 dist/
+# now-kit: gizli bilgiler, ham veri, oturum durumu
+.env
+.env.*
+data/
+.claude/state/
