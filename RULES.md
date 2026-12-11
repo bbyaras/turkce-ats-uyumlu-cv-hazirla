@@ -66,6 +66,8 @@ Is every number labelled · are both sides of every comparison in the same unit/
 
 | date | mistake | lesson |
 |---|---|---|
+| 2026-12-11 | In-place `sed -i` on non-ASCII `src/engine/proTips.ts` (§7 forbids it) | Edit non-ASCII files with the Edit tool or a Python read/replace/write with an exact-match assert; check `git diff` after |
+| 2026-12-11 | Stated a payment provider's (iyzico) seller requirements from memory; it was wrong | Business, legal or pricing claims: read the provider's own page first and name it as the source |
 
 ## §7 Never
 
