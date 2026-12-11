@@ -14,8 +14,6 @@ Neler yapıyor?
 
 Kod açık kaynak; analiz kurallarının tamamı görülebilir. Yapay zekâ kullanılmıyor, puan açık kurallara dayanan bir tahmin.
 
-Denemek için: https://bbyaras.github.io/turkce-ats-uyumlu-cv-hazirla/
-
 Geri bildirimlerinizi çok isterim. Özellikle işe alım tarafındaki arkadaşların "bunu da kontrol etmeli" dediği her şeyi yorumlarda bekliyorum. 👇
 
 #ATS #CV #Özgeçmiş #İşArama #Kariyer #İnsanKaynakları #AçıkKaynak
