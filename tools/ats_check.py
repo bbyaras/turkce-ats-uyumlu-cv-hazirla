@@ -258,6 +258,17 @@ def echo_phrases(cv: str, ilan: str, n: int = ECHO_WORDS) -> list[str]:
     return found
 
 
+def base_form(word: str) -> str:
+    """Gösterim için belirtme ekini atar: 'iletişimi'→'iletişim', 'yönetimi'→'yönetim'.
+    Yalnız -im/-ım/-um/-üm ile biten köklerde ('akademi' bozulmaz). Çoğul eki atılmaz: 'compiler' gibi
+    İngilizce kelimeler bozulurdu; ilanda eksiz hâl de geçiyorsa kısa olan zaten seçilir."""
+    if not word.isalpha() or len(word) < 6:
+        return word
+    if m := re.fullmatch(r"(.{3,}(?:im|ım|um|üm))[iıuü]", word):
+        return m.group(1)
+    return word
+
+
 MIN_ESLESME = 50  # % — sezgisel eşik; altı "riskli"
 
 
@@ -268,8 +279,10 @@ def keyword_match(cv: str, ilan: str, top: int = 25) -> tuple[list[str], list[st
     for t, shown, upper in tokens_surface(ilan):
         if (len(t) > 2 or (upper and t in SHORT_OK)) and not is_stop(t):
             k = stem(t)
-            # Gösterimde "ı" içeren (doğru Türkçe) yazılışı tercih et
-            if k not in surface or ("ı" in shown and "ı" not in surface[k]):
+            # Gösterimde eksiz hâli ve "ı" içeren (doğru Türkçe) yazılışı tercih et
+            shown = base_form(shown)
+            if (k not in surface or len(shown) < len(surface[k])
+                    or (len(shown) == len(surface[k]) and "ı" in shown and "ı" not in surface[k])):
                 surface[k] = shown
             counts[k] += 1
     keywords = [k for k, _ in counts.most_common(top)]
