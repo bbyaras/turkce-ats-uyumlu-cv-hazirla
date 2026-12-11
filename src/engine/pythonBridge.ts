@@ -54,6 +54,11 @@ function pypdf(py: PyodideApi): Promise<void> {
   return pypdfReady;
 }
 
+// Kullanıcı analiz alanına yöneldiğinde Pyodide'ı önceden indirir; ilk "Analiz et" beklemesi kısalır.
+export function warmUpPython(): void {
+  python().catch(() => {});
+}
+
 export interface PythonInput {
   ext: 'pdf' | 'docx' | 'md' | 'txt';
   data: Uint8Array | string;

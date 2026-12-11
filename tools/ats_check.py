@@ -166,7 +166,10 @@ def structure_warnings(raw: str, pages: int | None = None) -> list[tuple[bool, s
     if not re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", raw):
         out.append((True, "E-posta adresi bulunamadı."))
     if not re.search(r"\+?\d[\d\s()-]{8,}\d", raw):
-        out.append((False, "Telefon numarası bulunamadı."))
+        if re.search(r"\+?\d{0,3}\s*\d?[Xx]{2}[\sXx()-]{6,}", raw):
+            out.append((False, "Telefon numarası şablondaki yer tutucu olarak kalmış (5XX...); kendi numaranı yaz."))
+        else:
+            out.append((False, "Telefon numarası bulunamadı."))
     for name, keys in SECTIONS.items():
         if not has_section(low, keys):
             out.append((True, f"Standart '{name}' başlığı bulunamadı."))

@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import type { AnalysisResult } from '../engine/types';
-import { analyzeWithPython, mdToHtml } from '../engine/pythonBridge';
+import { analyzeWithPython, mdToHtml, warmUpPython } from '../engine/pythonBridge';
 import { loadCvFile, type LoadedCvDocument } from '../engine/fileLoader';
 import { SAMPLE_CV_TR, SAMPLE_JOB_TR } from '../data/content';
 import { HeroXrayDemo } from './HeroXrayDemo';
@@ -281,7 +281,13 @@ export function AnalyzerSection({
       </section>
 
       {/* Workspace Input Cards */}
-      <section id="analiz-alani" aria-label="CV ve iş ilanı giriş alanı" className="space-y-6">
+      <section
+        id="analiz-alani"
+        aria-label="CV ve iş ilanı giriş alanı"
+        className="space-y-6"
+        onPointerEnter={warmUpPython}
+        onFocusCapture={warmUpPython}
+      >
         {recentSessions}
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Left Card: CV Upload + Markdown Paste Accordion */}
@@ -449,11 +455,10 @@ export function AnalyzerSection({
                     </div>
 
                     <p className="text-xs leading-relaxed text-stone-500">
-                      PDF için metin Markdown biçiminde olmalı (
-                      <code className="font-mono text-stone-700"># Ad Soyad</code>,{' '}
-                      <code className="font-mono text-stone-700">## Deneyim</code>,{' '}
-                      <code className="font-mono text-stone-700">- madde</code>). Yazdırma
-                      penceresinde &ldquo;PDF olarak kaydet&rdquo; seç, üstbilgi/altbilgiyi kapat.
+                      Düz metin yapıştırabilirsin: ilk satır adın olur, &ldquo;İş Deneyimi&rdquo;,
+                      &ldquo;Eğitim&rdquo; gibi satırlar başlık, &ldquo;•&rdquo; veya &ldquo;-&rdquo; ile
+                      başlayan satırlar madde olarak yazdırılır. Yazdırma penceresinde &ldquo;PDF olarak
+                      kaydet&rdquo; seç, üstbilgi/altbilgiyi kapat.
                     </p>
                   </motion.div>
                 )}
