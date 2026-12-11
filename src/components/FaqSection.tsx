@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, HelpCircle, MessageSquare, Search } from 'lucide-react';
-import { LICENSE_PUBLIC_KEY } from '../data/pro';
 
 type FaqCategory = 'all' | 'ats' | 'privacy' | 'files';
 
@@ -75,17 +74,13 @@ const FAQ_ITEMS: FaqItem[] = [
     answer:
       'Üst menüdeki Karşılaştır sekmesinden eski ve güncellenmiş iki CV sürümünüzü aynı anda yükleyip isteğe bağlı ortak bir iş ilanıyla kıyaslayabilirsiniz. Sistem puan farkını, kapanan/yeni oluşan bulguları ve kazanılan anahtar kelimeleri yan yana tabloda gösterir.',
   },
-  ...(LICENSE_PUBLIC_KEY
-    ? [
-    {
-        id: 'pdf-report',
-        category: 'files' as const,
-        question: 'Analiz sonuçlarımı PDF rapor olarak paylaşabilir miyim?',
-        answer:
-          'Evet. Bu bir Pro özelliğidir. Lisans anahtarınızla, analiz sonuç ekranındaki "PDF Raporu Al" düğmesiyle hangi bölümlerin rapora gireceğini seçebilir, dilerseniz e-posta ve telefon gibi kişisel bilgileri otomatik maskeleyerek temiz bir A4 özet raporu indirebilir veya yazdırabilirsiniz.',
-      },
-      ]
-    : []),
+  {
+    id: 'pdf-report',
+    category: 'files',
+    question: 'Analiz sonuçlarımı PDF rapor olarak paylaşabilir miyim?',
+    answer:
+      'Evet. Ücretsizdir. Analiz sonuç ekranındaki "PDF Raporu Al" düğmesiyle hangi bölümlerin rapora gireceğini seçebilir, dilerseniz e-posta ve telefon gibi kişisel bilgileri otomatik maskeleyerek temiz bir A4 özet raporu indirebilir veya yazdırabilirsiniz.',
+  },
 ];
 
 interface FaqSectionProps {
