@@ -107,7 +107,7 @@ export function HeroXrayDemo() {
                   Ad Soyad
                 </p>
                 <p className="mt-0.5 text-xs text-stone-500">
-                  İstanbul · ad.soyad@eposta.com · +90 5XX XXX XX XX
+                  İstanbul · ad.soyad@eposta.com · +90 532 000 00 00
                 </p>
               </div>
               <span className="text-[11px] font-medium text-[#B45309]">Senin gördüğün</span>
@@ -168,37 +168,37 @@ export function HeroXrayDemo() {
 
             <div className="mt-3.5 space-y-3">
               <div>
-                <p className="text-xs font-semibold text-amber-300">bölüm: Deneyim [satır 9]</p>
+                <p className="text-xs font-semibold text-amber-300">Deneyim bölümü bulundu</p>
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-teal-300">
-                  <span>unvan ✓</span>
+                  <span>pozisyon ✓</span>
                   <span>tarih: 03/2022 - Günümüz ✓</span>
                   <span>3 madde ✓</span>
                 </div>
                 <div className="mt-1.5 space-y-1 text-[11px] text-teal-100/85">
                   <p>
-                    <span className="text-teal-500/80">13</span> metrik: 2M, %35 · eylem fiili ✓
+                    sayısal sonuç: 2M, %35 ✓
                   </p>
                   <p>
-                    <span className="text-teal-500/80">14</span> metrik: 40→6 dk · eylem fiili ✓
+                    sayısal sonuç: 40→6 dk ✓
                   </p>
                   <p>
-                    <span className="text-teal-500/80">15</span> metrik: 4 kişi, %20 · eylem fiili ✓
+                    sayısal sonuç: 4 kişi, %20 ✓
                   </p>
                 </div>
               </div>
 
               <div>
-                <p className="text-xs font-semibold text-amber-300">bölüm: Yetenekler [satır 27]</p>
+                <p className="text-xs font-semibold text-amber-300">Yetenekler bölümü bulundu</p>
                 <p className="mt-1 text-xs text-teal-300">
-                  eşleşen kökler: python · fastapi · postgresql · docker · aws ✓
+                  ilanla eşleşen beceriler: python · fastapi · postgresql · docker · aws ✓
                 </p>
               </div>
             </div>
           </div>
 
           <div className="mt-3 flex items-center justify-between border-t border-teal-900/70 pt-2.5 text-[11px] text-teal-200/70">
-            <span>okuma_sırası: doğrusal</span>
-            <span className="text-teal-300">kritik_sorun: 0</span>
+            <span>okuma sırası düzgün ✓</span>
+            <span className="text-teal-300">kritik sorun yok</span>
           </div>
         </div>
 

@@ -124,6 +124,18 @@ class AnalyzeTest(unittest.TestCase):
         self.assertEqual(analyze.column_pages(one), [])
         self.assertEqual(analyze.column_pages(dates), [])
 
+    def test_phone_placeholder_named(self):
+        self.assertIn("yer tutucu", messages(analyze.analyze(str(ROOT / "templates" / "cv-tr.md"))))
+        no_phone = (ROOT / "templates" / "cv-tr.md").read_text(encoding="utf-8").replace("+90 5XX XXX XX XX | ", "")
+        self.assertIn("Telefon numarası bulunamadı", messages(run(no_phone)))
+
+    def test_plain_text_to_pdf_markdown(self):
+        import build_pdf
+        md = build_pdf.plain_to_md("Ada Deneme\nada@ornek.com\n\nİş Deneyimi:\n• API yazdım\nProje Yöneticisi, Şirket A\n")
+        self.assertEqual(md.splitlines(), ["# Ada Deneme", "ada@ornek.com", "", "## İş Deneyimi", "- API yazdım",
+                                           "Proje Yöneticisi, Şirket A"])
+        self.assertEqual(build_pdf.plain_to_md("# Ad\n## Eğitim"), "# Ad\n## Eğitim")  # Markdown'a dokunmaz
+        self.assertIn("<h2>İŞ DENEYİMİ</h2>", build_pdf.md_to_html("Ada\n\nİş Deneyimi\n- x", "t", lang="tr"))
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,4 @@
-import type { AnalysisResult } from './types';
+import type { AnalysisResult, Finding } from './types';
 
 export type TipPriority = 'urgent' | 'high' | 'polish';
 export type TipTargetTab = 'xray' | 'findings' | 'job' | 'privacy';
@@ -77,7 +77,9 @@ const FINDING_TIP_RULES: RuleMatcher[] = [
     action: (m) =>
       m.includes('E-posta')
         ? 'E-posta adresini sayfanın en üstünde, düz metin olarak ekle; bağlantı veya görsel içine gizleme.'
-        : 'Telefon numaranı adının hemen altındaki iletişim satırına uluslararası veya standart biçimde ekle.',
+        : m.includes('yer tutucu')
+          ? 'Şablondaki "+90 5XX XXX XX XX" yer tutucusunu kendi telefon numaranla değiştir.'
+          : 'Telefon numaranı adının hemen altındaki iletişim satırına uluslararası veya standart biçimde ekle.',
     targetTab: 'xray',
   },
   {
@@ -232,6 +234,14 @@ export function generateProTips(
     ProTip & { maxPoints: number; isCritical: boolean }
   >();
 
+  // Bulgunun kestiği puan kategori puanından düşer; genel puana etkisi kategori ağırlığı kadardır
+  // ve kategori 100'ü geçemez. Kullanıcıya bu genel puan kazancı gösterilir.
+  const overallGain = (points: number, category: Finding['category']): number => {
+    const cat = result.categories.find((c) => c.key === category);
+    if (!cat) return points;
+    return Math.max(1, Math.round(Math.min(points, 100 - cat.score) * cat.weight / 100));
+  };
+
   // 1. Derive actionable tips from structured analysis findings (deduplicated per rule)
   for (const f of result.findings) {
     const matchedRule = FINDING_TIP_RULES.find((rule) => rule.matches(f.message));
@@ -250,7 +260,7 @@ export function generateProTips(
       existing.priority = nextCritical ? 'urgent' : nextPoints >= 15 ? 'high' : existing.priority;
       existing.impact = nextCritical
         ? 'Sınırı kaldırır'
-        : `+${Math.min(40, nextPoints)} puan potansiyeli`;
+        : `+${overallGain(nextPoints, f.category)} puan potansiyeli`;
       continue;
     }
 
@@ -274,7 +284,7 @@ export function generateProTips(
         f.severity === 'critical'
           ? 'Sınırı kaldırır'
           : f.points > 0
-            ? `+${f.points} puan potansiyeli`
+            ? `+${overallGain(f.points, f.category)} puan potansiyeli`
             : 'Kalite artışı',
       lines: [...f.lines].sort((a, b) => a - b),
       targetTab: matchedRule ? matchedRule.targetTab : f.lines.length > 0 ? 'xray' : 'findings',

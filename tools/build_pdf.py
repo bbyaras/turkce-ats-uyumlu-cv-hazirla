@@ -48,7 +48,30 @@ def upper(text: str, lang: str) -> str:
     return text.upper()
 
 
+def plain_to_md(text: str) -> str:
+    """Markdown başlığı olmayan düz metni çevirir: ilk satır ad, 'Deneyim' gibi satırlar başlık, •/* satırları madde."""
+    if re.search(r"^\s*#{1,2} ", text, re.M):
+        return text
+    from analyze import BULLET, heading_kind  # aynı başlık kuralları analizde de kullanılıyor
+    out, named = [], False
+    for line in text.splitlines():
+        s = line.strip()
+        if not s:
+            out.append("")
+        elif not named:
+            out.append("# " + s)
+            named = True
+        elif heading_kind(s):
+            out.append("## " + s.rstrip(" :"))
+        elif BULLET.match(s):
+            out.append("- " + BULLET.sub("", s))
+        else:
+            out.append(s)
+    return "\n".join(out)
+
+
 def md_to_html(md: str, title: str, font: float = 11, lang: str | None = None, justify: bool = False) -> str:
+    md = plain_to_md(md)
     lang = lang or detect_lang(md)
     out, para, items = [], [], []
 
