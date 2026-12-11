@@ -19,5 +19,5 @@ dist/
 # now-kit: gizli bilgiler, ham veri, oturum durumu
 .env
 .env.*
-data/
+/data/
 .claude/state/
