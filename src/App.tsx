@@ -246,8 +246,14 @@ export default function App() {
             <p className="max-w-3xl">
               Puan ve bulgular bu aracın açık kurallarına dayanan bir tahmindir. ATS&apos;lerin
               ortak bir puanı yoktur; sonuç geçiş veya mülakat garantisi vermez. Bu sitede yapay
-              zekâ kullanılmaz. MIT lisansı.
+              zekâ kullanılmaz. MIT lisansı. Barış Berk Yaraş tarafından geliştirilmiştir.
             </p>
+            <a
+              href="mailto:barisberky@gmail.com?subject=CV%20R%C3%B6ntgeni"
+              className="font-medium text-[#0C2127] transition-colors hover:text-[#0F766E] whitespace-nowrap shrink-0"
+            >
+              İletişim: barisberky@gmail.com
+            </a>
           </div>
         </footer>
       </div>
