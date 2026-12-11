@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>CV Röntgeni — LinkedIn kartı</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 1200px; }
+  body {
+    font-family: 'DM Sans', sans-serif; color: #111C20; background: #F6F4EF;
+    padding: 72px 76px 64px; display: flex; flex-direction: column; gap: 40px;
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 34px; color: #0C2127; letter-spacing: -0.5px; }
+  .brand span { color: #0F766E; }
+  .pill { font-size: 20px; font-weight: 600; color: #0F766E; border: 2px solid #0F766E33; background: #0F766E12; padding: 10px 20px; border-radius: 999px; }
+  h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 76px; line-height: 1.02; letter-spacing: -2px; color: #0C2127; }
+  h1 em { font-style: normal; color: #0F766E; }
+  .lead { margin-top: 18px; font-size: 27px; line-height: 1.4; color: #44535A; max-width: 980px; }
+
+  .xray { display: grid; grid-template-columns: 1fr 1fr; border-radius: 26px; overflow: hidden; border: 2px solid #DFD9CC; box-shadow: 0 30px 60px -30px rgba(12,33,39,.35); height: 410px; }
+  .side { padding: 30px 32px; position: relative; }
+  .tag { position: absolute; top: 24px; right: 26px; font-size: 16px; font-weight: 600; }
+  .human { background: #FFFEFC; }
+  .human .tag { color: #B45309; }
+  .human .name { font-family: 'Plus Jakarta Sans'; font-weight: 800; font-size: 28px; color: #0C2127; }
+  .human .contact { font-size: 16px; color: #7A8589; margin-top: 4px; padding-bottom: 14px; border-bottom: 2px solid #ECE7DC; }
+  .human h3 { margin-top: 18px; font-size: 15px; letter-spacing: 1.5px; color: #0F766E; font-weight: 700; }
+  .human .row { display: flex; justify-content: space-between; font-size: 18px; font-weight: 600; margin-top: 6px; }
+  .human .row span:last-child { font-family: 'JetBrains Mono'; font-weight: 500; font-size: 15px; color: #7A8589; }
+  .human li { list-style: none; font-size: 16px; color: #56636A; margin-top: 6px; line-height: 1.35; }
+  .ats { background: #0C2127; color: #CCFBF1; font-family: 'JetBrains Mono', monospace;
+         background-image: linear-gradient(rgba(45,212,191,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(45,212,191,.07) 1px, transparent 1px);
+         background-size: 26px 26px; border-left: 3px solid #2DD4BF; box-shadow: -14px 0 30px -10px rgba(45,212,191,.55); }
+  .ats .tag { color: #FCD34D; }
+  .ats .k { color: #FFFFFF; font-weight: 600; font-size: 21px; }
+  .ats .ok { color: #5EEAD4; font-size: 17px; margin-top: 8px; display: flex; gap: 16px; flex-wrap: wrap; }
+  .ats .sec { color: #FCD34D; font-weight: 600; font-size: 17px; margin-top: 18px; }
+  .ats .ln { color: #99F6E4CC; font-size: 15.5px; margin-top: 6px; }
+  .ats .warn { color: #FCA5A5; }
+  .score { position: absolute; bottom: 26px; right: 30px; text-align: right; }
+  .score b { font-family: 'Plus Jakarta Sans'; font-size: 56px; color: #FFFFFF; line-height: 1; }
+  .score small { display: block; font-size: 14px; color: #5EEAD4; margin-top: 2px; }
+
+  .feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .f { background: #FFFFFF; border: 2px solid #E5E0D5; border-radius: 18px; padding: 18px 20px; }
+  .f b { display: block; font-size: 21px; color: #0C2127; }
+  .f span { display: block; margin-top: 4px; font-size: 17px; color: #5C6A70; line-height: 1.35; }
+
+  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 20px; color: #44535A; }
+  .foot .dots span { font-weight: 600; color: #0C2127; }
+  .foot .dots i { font-style: normal; color: #0F766E; margin: 0 10px; }
+  .foot .url { font-family: 'JetBrains Mono'; font-size: 18px; color: #0F766E; font-weight: 500; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">CV<span>Röntgeni</span></div>
+    <div class="pill">Türkçe ATS CV kontrolü</div>
+  </div>
+
+  <div>
+    <h1>CV'ni yazılımın<br><em>gözünden</em> gör</h1>
+    <p class="lead">Dosyandan hangi metin çıkıyor, ne kayboluyor, puanın neden düşüyor? Tamamı tarayıcında çalışır; CV'n cihazından çıkmaz.</p>
+  </div>
+
+  <div class="xray">
+    <div class="side human">
+      <div class="tag">Senin gördüğün</div>
+      <div class="name">Ad Soyad</div>
+      <div class="contact">İstanbul · ad.soyad@eposta.com</div>
+      <h3>İŞ DENEYİMİ</h3>
+      <div class="row"><span>Yazılım Mühendisi</span><span>03/2022 - Günümüz</span></div>
+      <ul>
+        <li>• API yanıt süresini %35 düşürdüm.</li>
+        <li>• Rapor süresini 40 dk'dan 6 dk'ya indirdim.</li>
+      </ul>
+      <h3>YETENEKLER</h3>
+      <div class="row" style="font-weight:500;font-size:16px;color:#56636A">Python, PostgreSQL, Docker, AWS</div>
+    </div>
+    <div class="side ats">
+      <div class="tag">Yazılımın okuduğu</div>
+      <div class="k">ad: Ad Soyad</div>
+      <div class="ok"><span>e-posta ✓</span><span class="warn">telefon ✗</span></div>
+      <div class="sec">Deneyim bölümü bulundu</div>
+      <div class="ln">pozisyon ✓ · tarih ✓ · 2 madde ✓</div>
+      <div class="ln">sayısal sonuç: %35, 40→6 dk ✓</div>
+      <div class="sec">İlan eşleşmesi</div>
+      <div class="ln">eksik: kubernetes, iletişim</div>
+      <div class="sec">Gizlilik</div>
+      <div class="ln">TC no · IBAN · medeni hal: yok ✓</div>
+      <div class="score"><b>88</b><small>/100 hazırlık puanı</small></div>
+    </div>
+  </div>
+
+  <div class="feats">
+    <div class="f"><b>🔍 ATS Röntgeni</b><span>Okunan ham metin, satır satır</span></div>
+    <div class="f"><b>📊 Açıklamalı puan</b><span>Her kesinti bir bulguya bağlı</span></div>
+    <div class="f"><b>🎯 İlan eşleşmesi</b><span>Eksik anahtar kelimeler</span></div>
+    <div class="f"><b>🔒 Gizlilik taraması</b><span>TC no, IBAN, doğum bilgisi</span></div>
+    <div class="f"><b>📅 Tarih kontrolü</b><span>Ters tarih, kariyer boşluğu</span></div>
+    <div class="f"><b>📝 Şablon ve PDF</b><span>Tek sütunlu, ATS uyumlu</span></div>
+  </div>
+
+  <div class="foot">
+    <div class="dots"><span>Ücretsiz</span><i>•</i><span>Üyeliksiz</span><i>•</i><span>Açık kaynak</span></div>
+    <div class="url">PDF · DOCX · MD · TXT</div>
+  </div>
+</body>
+</html>
