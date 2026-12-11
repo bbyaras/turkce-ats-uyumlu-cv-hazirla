@@ -20,7 +20,7 @@ import type { RenderedPdfPage } from '../engine/fileLoader';
 import { generateProTips } from '../engine/proTips';
 import { evaluateCvStructure } from '../engine/structureScore';
 import { ProTipsPanel } from './ProTipsPanel';
-import { ProReport } from './ProReport';
+import { ReportButton } from './ReportButton';
 import { StructureGaugeCard } from './StructureGaugeCard';
 
 export type ResultTab = 'xray' | 'findings' | 'job' | 'privacy';
@@ -286,7 +286,7 @@ export function ResultsDashboard({
         </div>
       </div>
 
-      <ProReport
+      <ReportButton
         result={result}
         structure={structureEvaluation}
         proTips={proTips}
