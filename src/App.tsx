@@ -248,14 +248,6 @@ export default function App() {
               ortak bir puanı yoktur; sonuç geçiş veya mülakat garantisi vermez. Bu sitede yapay
               zekâ kullanılmaz. MIT lisansı.
             </p>
-            <a
-              href="https://github.com/bbyaras/turkce-ats-uyumlu-cv-hazirla"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-[#0C2127] transition-colors hover:text-[#0F766E] whitespace-nowrap shrink-0"
-            >
-              Kaynak Kodu (GitHub)
-            </a>
           </div>
         </footer>
       </div>
