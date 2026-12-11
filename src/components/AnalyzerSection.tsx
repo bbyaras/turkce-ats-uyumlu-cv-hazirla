@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  ArrowDown,
   ArrowRight,
   ChevronDown,
   FileText,
@@ -252,17 +251,6 @@ export function AnalyzerSection({
               <ScanSearch className="h-4 w-4" aria-hidden="true" />
               CV&apos;ni Analiz Et
             </a>
-
-            <button
-              type="button"
-              onClick={() => {
-                document.getElementById('analiz-alani')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 transition-colors hover:text-[#0C2127] cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Dosya yükleme alanına in
-              <ArrowDown className="h-4 w-4 text-[#B45309]" aria-hidden="true" />
-            </button>
           </div>
 
           {/* Unboxed clean metadata strip */}
