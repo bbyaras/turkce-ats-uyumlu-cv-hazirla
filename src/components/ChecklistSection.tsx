@@ -94,12 +94,12 @@ export function ChecklistSection() {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-[#DFD9CC] bg-[#EFECE4] lg:col-span-5 min-h-[220px]">
+        <div className="overflow-hidden rounded-2xl border border-[#DFD9CC] bg-[#EFECE4] lg:relative lg:col-span-5 min-h-[220px]">
           <EditorialImage
             src={CHECKLIST_IMG}
             alt="Minimalist masa üzerinde keten defter, dolma kalem ve kontrol listesi"
             fallbackTitle="Kontrol Listesi"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover lg:absolute lg:inset-0"
           />
         </div>
       </div>
