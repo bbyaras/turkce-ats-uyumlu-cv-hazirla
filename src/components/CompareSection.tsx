@@ -1065,6 +1065,8 @@ function DeltaBadge({
   winner: 'A' | 'B' | 'tie';
   neutral?: boolean;
 }) {
+  // Ok sayının yönünü, renk iyi/kötü olduğunu gösterir: azalan sorun = yeşil aşağı ok.
+  const Arrow = label.startsWith('−') ? ArrowDownRight : ArrowUpRight;
   if (neutral || winner === 'tie') {
     return (
       <span className="inline-flex items-center gap-1 font-mono text-xs text-stone-500 tabular-nums">
@@ -1076,14 +1078,14 @@ function DeltaBadge({
   if (winner === 'B') {
     return (
       <span className="inline-flex items-center gap-1 rounded-md bg-teal-50 px-2 py-0.5 font-mono text-xs font-semibold text-[#0F766E] tabular-nums">
-        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+        <Arrow className="h-3.5 w-3.5" aria-hidden="true" />
         {label}
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 font-mono text-xs font-semibold text-rose-700 tabular-nums">
-      <ArrowDownRight className="h-3.5 w-3.5" aria-hidden="true" />
+      <Arrow className="h-3.5 w-3.5" aria-hidden="true" />
       {label}
     </span>
   );
