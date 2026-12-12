@@ -297,6 +297,15 @@ export function AnalyzerSection({
               <span className="text-xs text-stone-500">PDF · DOCX · MD · TXT</span>
             </div>
 
+            <input
+              ref={cvFileInputRef}
+              id="cv-file"
+              type="file"
+              accept=".pdf,.docx,.md,.txt"
+              className="peer sr-only"
+              onChange={(e) => void handleCvFileSelected(e.target.files?.[0] ?? null)}
+            />
+
             <motion.label
               htmlFor="cv-file"
               onDragOver={(e) => {
@@ -315,7 +324,7 @@ export function AnalyzerSection({
                 borderColor: isDragging ? '#0F766E' : selectedFile ? '#5EEAD4' : '#D4CEC0',
               }}
               transition={{ duration: 0.16 }}
-              className={`group relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-5 py-9 text-center transition-colors cursor-pointer ${
+              className={`peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal-700 group relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-5 py-9 text-center transition-colors cursor-pointer ${
                 isDragging
                   ? 'bg-teal-50/70'
                   : selectedFile
@@ -344,15 +353,6 @@ export function AnalyzerSection({
                   : 'veya seçmek için tıkla · PDF, DOCX, MD, TXT'}
               </span>
             </motion.label>
-
-            <input
-              ref={cvFileInputRef}
-              id="cv-file"
-              type="file"
-              accept=".pdf,.docx,.md,.txt"
-              className="sr-only"
-              onChange={(e) => void handleCvFileSelected(e.target.files?.[0] ?? null)}
-            />
 
             {selectedFile && (
               <div className="mt-3 flex items-center justify-between rounded-lg border border-[#E5E0D5] bg-[#FAF8F4] px-3 py-2 text-xs text-stone-700">
