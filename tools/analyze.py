@@ -54,7 +54,8 @@ _MONTH = (r"(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim
           r"january|february|march|april|may|june|july|august|september|october|november|december|"
           r"jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.?")
 _POINT = rf"(?:(?:{_MONTH}\s+)|(?:\d{{1,2}}[./]))?(?:19|20)\d{{2}}"
-DATE_RANGE = re.compile(rf"{_POINT}\s*[-–—]\s*(?:{_POINT}|günümüz|halen|devam(?: ediyor)?|present|current|now)", re.I)
+_PRESENT = r"günümüz|halen|h[aâ]l[aâ] çalışıyorum|devam(?: ediyor)?|present|current|now"  # "Hala çalışıyorum": Kariyer.net
+DATE_RANGE = re.compile(rf"{_POINT}\s*[-–—]\s*(?:{_POINT}|{_PRESENT})", re.I)
 
 # Uzunluklar sınırlı ve alan adı parçaları noktayla ayrık: uzun satırlarda geri izleme patlamaz.
 EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,8}")
@@ -129,6 +130,13 @@ def parse_fields(lines: list[str]) -> dict:
         for i in range(sec["start"] + 1, sec["end"] + 1):
             line = clean(lines[i - 1])
             m = DATE_RANGE.search(line)
+            if not m and i < sec["end"]:  # PDF'te aralık iki satıra bölünebilir: "... Aralık" / "2021"
+                joined = f"{line} {clean(lines[i])}"
+                m = DATE_RANGE.search(joined)
+                if m and m.start() < len(line) < m.end():
+                    line = joined
+                else:
+                    m = None
             if not m or BULLET.match(lines[i - 1]):
                 continue
             title = (line[:m.start()] + line[m.end():]).strip(" |,()-–—")
@@ -178,7 +186,7 @@ GAP_MONTHS = 6  # bundan uzun boşluk İK'nın dikkatini çeker
 def month_index(point: str, is_end: bool) -> int | None:
     """'03/2022', 'Mart 2020', '2019', 'Günümüz' → yıl*12+ay. Ayı yazılmamışsa başlangıç Ocak, bitiş Aralık sayılır."""
     low = lower_tr(point.strip(" ."))
-    if re.fullmatch(r"günümüz|halen|devam(?: ediyor)?|present|current|now", low):
+    if re.fullmatch(_PRESENT, low):
         today = date.today()
         return today.year * 12 + today.month - 1
     if not (y := re.search(r"(?:19|20)\d{2}", low)):
