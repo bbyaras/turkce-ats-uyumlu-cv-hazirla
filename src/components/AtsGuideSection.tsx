@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { Check, X, ArrowRight } from 'lucide-react';
+import { Check, X, ArrowRight, ArrowDown } from 'lucide-react';
 import { EditorialImage } from './EditorialImage';
 import {
   DONT_LIST,
@@ -38,6 +38,26 @@ function Inline({
           <strong key={i} className={`font-semibold ${boldClass}`}>{part.slice(2, -2)}</strong>
         ) : part.startsWith('`') ? (
           <code key={i} className={`rounded px-1 py-0.5 font-mono text-xs ${codeClass}`}>{part.slice(1, -1)}</code>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+// Ölçülebilir örneklerdeki somut sayı ve süre aralıklarını vurgular.
+function HighlightMetrics({ text }: { text: string }) {
+  const parts = text.split(
+    /(%\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?(?:\s+(?:saatten|saate|saat|günden|güne|gün|müşteri|kişi|dk|kat)(?![a-zA-ZçğıöşüÇĞİÖŞÜ]))?)/gi,
+  );
+  return (
+    <>
+      {parts.map((part, i) =>
+        /\d/.test(part) ? (
+          <strong key={i} className="font-semibold text-[#0C2127] tabular-nums">
+            {part}
+          </strong>
         ) : (
           part
         ),
@@ -128,20 +148,37 @@ export function AtsGuideSection({ onGoToAnalyzer }: AtsGuideSectionProps) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-[#DFD9CC] bg-white p-6 sm:p-7">
-        <h2 className="text-lg font-bold text-[#0C2127]">Önce ve sonra</h2>
+      <section aria-labelledby="before-after-heading" className="rounded-2xl border border-[#DFD9CC] bg-white p-6 sm:p-7">
+        <h2 id="before-after-heading" className="text-lg font-bold text-[#0C2127]">Önce ve sonra</h2>
         <p className="mt-1 text-sm text-stone-600">{BEFORE_AFTER_NOTE}</p>
-        <ul className="mt-5 space-y-3 text-sm leading-relaxed">
+        <ul className="mt-5 space-y-4 text-sm leading-relaxed">
           {BEFORE_AFTER.map((item) => (
-            <li key={item.before} className="grid gap-3 md:grid-cols-2">
-              <p className="rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-stone-700">
-                <strong className="block text-xs font-semibold text-rose-700">Zayıf</strong>
-                {item.before}
-              </p>
-              <p className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 text-stone-700">
-                <strong className="block text-xs font-semibold text-[#0F766E]">Ölçülebilir</strong>
-                {item.after}
-              </p>
+            <li
+              key={item.before}
+              className="grid items-stretch gap-2.5 rounded-xl border border-[#E5E0D5] bg-[#FAF8F4] p-3.5 sm:p-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-center md:gap-3"
+            >
+              <div className="rounded-lg border border-[#EAE5DA] bg-white/90 px-4 py-3.5">
+                <span className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700">
+                  <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Zayıf
+                </span>
+                <p className="text-stone-600">{item.before}</p>
+              </div>
+
+              <div aria-hidden="true" className="flex items-center justify-center text-[#0F766E]">
+                <ArrowDown className="h-4 w-4 md:hidden" />
+                <ArrowRight className="hidden h-4 w-4 md:block" />
+              </div>
+
+              <div className="rounded-lg border border-[#0F766E]/30 bg-[#F3F8F7] px-4 py-3.5">
+                <span className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E]">
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Ölçülebilir
+                </span>
+                <p className="text-[#0C2127]">
+                  <HighlightMetrics text={item.after} />
+                </p>
+              </div>
             </li>
           ))}
         </ul>

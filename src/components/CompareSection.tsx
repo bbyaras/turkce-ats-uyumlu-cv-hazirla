@@ -83,7 +83,7 @@ export function CompareSection() {
     if (!comparison) return;
     const timer = setTimeout(() => {
       resultsAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 90);
+    }, 220);
     return () => clearTimeout(timer);
   }, [comparison]);
 
@@ -383,9 +383,9 @@ export function CompareSection() {
               {statusMsg}
             </p>
           ) : (
-            <p className="inline-flex items-center gap-1.5 text-xs text-stone-500">
-              <Shield className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
-              Her iki CV de yalnızca tarayıcında analiz edilir; cihazından çıkmaz.
+            <p className="inline-flex max-w-md items-start justify-center gap-1.5 text-center text-xs leading-relaxed text-stone-500">
+              <Shield className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true" />
+              <span>Her iki CV de yalnızca tarayıcında analiz edilir; cihazından çıkmaz.</span>
             </p>
           )}
         </div>
@@ -486,10 +486,10 @@ function CvVersionCard({
         }}
         className={`peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal-700 flex items-center justify-between gap-3 rounded-xl border border-dashed px-4 py-3 text-xs transition-colors cursor-pointer ${
           dragging
-            ? 'border-[#0F766E] bg-teal-50/70'
+            ? 'border-[#0F766E] bg-[#EAF3F1]'
             : slot.file
-              ? 'border-[#0F766E]/50 bg-teal-50/40'
-              : 'border-[#D4CEC0] bg-[#FAF8F4] hover:border-teal-600/50 hover:bg-teal-50/30'
+              ? 'border-[#0F766E]/50 bg-[#F3F8F7]'
+              : 'border-[#D4CEC0] bg-[#FAF8F4] hover:border-teal-600/50 hover:bg-[#F3F8F7]'
         }`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
@@ -572,50 +572,54 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
           </div>
 
           {/* Dual Score Readout */}
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <div className="rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-4 py-3 text-center min-w-[120px]">
-              <p className="max-w-[185px] truncate text-[11px] font-medium text-stone-500">
-                {labelA}
-              </p>
-              <p
-                data-testid="compare-score-a"
-                className={`mt-0.5 font-mono text-2xl font-bold tabular-nums ${scoreColorClass(
-                  resultA.score,
-                )}`}
-              >
-                {resultA.score}
-                <span className="text-xs font-normal text-stone-400">/100</span>
-              </p>
-            </div>
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3 shrink-0">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex sm:items-center sm:gap-3">
+              <div className="rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2.5 sm:px-4 sm:py-3 text-center sm:min-w-[124px]">
+                <p className="mx-auto max-w-[140px] sm:max-w-[185px] truncate text-[11px] font-medium text-stone-500">
+                  {labelA}
+                </p>
+                <p
+                  data-testid="compare-score-a"
+                  className={`mt-0.5 font-mono text-2xl font-bold tabular-nums ${scoreColorClass(
+                    resultA.score,
+                  )}`}
+                >
+                  {resultA.score}
+                  <span className="text-xs font-normal text-stone-400">/100</span>
+                </p>
+              </div>
 
-            <ArrowRight className="h-4 w-4 text-stone-400 shrink-0" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 text-stone-400 shrink-0" aria-hidden="true" />
 
-            <div className="rounded-xl border border-[#0F766E]/25 bg-teal-50/45 px-4 py-3 text-center min-w-[120px]">
-              <p className="max-w-[185px] truncate text-[11px] font-medium text-stone-600">
-                {labelB}
-              </p>
-              <p
-                data-testid="compare-score-b"
-                className={`mt-0.5 font-mono text-2xl font-bold tabular-nums ${scoreColorClass(
-                  resultB.score,
-                )}`}
-              >
-                {resultB.score}
-                <span className="text-xs font-normal text-stone-400">/100</span>
-              </p>
+              <div className="rounded-xl border border-[#0F766E]/25 bg-[#F3F8F7] px-3 py-2.5 sm:px-4 sm:py-3 text-center sm:min-w-[124px]">
+                <p className="mx-auto max-w-[140px] sm:max-w-[185px] truncate text-[11px] font-medium text-stone-600">
+                  {labelB}
+                </p>
+                <p
+                  data-testid="compare-score-b"
+                  className={`mt-0.5 font-mono text-2xl font-bold tabular-nums ${scoreColorClass(
+                    resultB.score,
+                  )}`}
+                >
+                  {resultB.score}
+                  <span className="text-xs font-normal text-stone-400">/100</span>
+                </p>
+              </div>
             </div>
 
             <div
-              className={`rounded-xl border px-3.5 py-2.5 text-center font-mono text-sm font-bold tabular-nums ${
+              className={`flex items-center justify-center gap-1.5 sm:block rounded-xl border px-3.5 py-2 sm:py-2.5 text-center font-mono text-sm font-bold tabular-nums ${
                 scoreDelta > 0
-                  ? 'border-[#0F766E]/25 bg-teal-50 text-[#0F766E]'
+                  ? 'border-[#0F766E]/25 bg-[#EAF3F1] text-[#0F766E]'
                   : scoreDelta < 0
-                    ? 'border-rose-200 bg-rose-50 text-rose-700'
+                    ? 'border-rose-200 bg-rose-50/80 text-rose-700'
                     : 'border-[#E6E1D6] bg-[#FAF8F4] text-stone-600'
               }`}
             >
-              {scoreDelta > 0 ? `+${scoreDelta}` : scoreDelta < 0 ? `−${Math.abs(scoreDelta)}` : '0'}
-              <span className="block font-sans text-[10px] font-medium">puan farkı</span>
+              <span>
+                {scoreDelta > 0 ? `+${scoreDelta}` : scoreDelta < 0 ? `−${Math.abs(scoreDelta)}` : '0'}
+              </span>
+              <span className="sm:block font-sans text-xs sm:text-[10px] font-medium">puan farkı</span>
             </div>
           </div>
         </div>
@@ -648,9 +652,14 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-lg border border-[#EFECE4] bg-[#FAF8F4]/60 px-2.5 py-2 space-y-1">
-                    <span className="flex items-center gap-1 text-[10px] font-medium text-stone-500">
-                      <span className="h-1.5 w-1.5 rounded-full bg-stone-500 shrink-0" aria-hidden="true" />
+                  <div className="rounded-lg border border-[#EAE5DA] bg-[#FAF8F4]/70 px-2.5 py-2 space-y-1.5">
+                    <span className="flex items-center gap-1.5 text-[10px] font-medium text-stone-500">
+                      <span
+                        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-stone-500 font-mono text-[10px] font-bold text-white"
+                        aria-hidden="true"
+                      >
+                        A
+                      </span>
                       <span className="truncate">{labelA}</span>
                     </span>
                     <p
@@ -671,9 +680,14 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                       </div>
                     )}
                   </div>
-                  <div className="rounded-lg border border-[#0F766E]/20 bg-teal-50/30 px-2.5 py-2 space-y-1">
-                    <span className="flex items-center gap-1 text-[10px] font-medium text-stone-600">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#0F766E] shrink-0" aria-hidden="true" />
+                  <div className="rounded-lg border border-[#0F766E]/25 bg-[#F3F8F7] px-2.5 py-2 space-y-1.5">
+                    <span className="flex items-center gap-1.5 text-[10px] font-medium text-stone-600">
+                      <span
+                        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#0F766E] font-mono text-[10px] font-bold text-white"
+                        aria-hidden="true"
+                      >
+                        B
+                      </span>
                       <span className="truncate">{labelB}</span>
                     </span>
                     <p
@@ -812,8 +826,14 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
               </p>
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="space-y-1">
-                  <span className="block truncate text-[10px] font-medium text-stone-500">
-                    {labelA}
+                  <span className="flex items-center gap-1.5 text-[10px] font-medium text-stone-500">
+                    <span
+                      className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-stone-500 font-mono text-[10px] font-bold text-white"
+                      aria-hidden="true"
+                    >
+                      A
+                    </span>
+                    <span className="truncate">{labelA}</span>
                   </span>
                   <SectionStatusCell
                     found={sec.foundA}
@@ -822,8 +842,14 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                   />
                 </div>
                 <div className="space-y-1">
-                  <span className="block truncate text-[10px] font-medium text-stone-500">
-                    {labelB}
+                  <span className="flex items-center gap-1.5 text-[10px] font-medium text-stone-600">
+                    <span
+                      className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#0F766E] font-mono text-[10px] font-bold text-white"
+                      aria-hidden="true"
+                    >
+                      B
+                    </span>
+                    <span className="truncate">{labelB}</span>
                   </span>
                   <SectionStatusCell
                     found={sec.foundB}
@@ -901,7 +927,7 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
               {findingsDiff.resolvedInB.map((f) => (
                 <li
                   key={f.id}
-                  className="flex items-start gap-2 rounded-xl border border-[#0F766E]/25 bg-teal-50/45 px-3.5 py-2.5 text-xs text-teal-950"
+                  className="flex items-start gap-2 rounded-xl border border-[#0F766E]/25 bg-[#F3F8F7] px-3.5 py-2.5 text-xs text-[#0C2127]"
                 >
                   <CheckCircle2
                     className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F766E]"
@@ -909,7 +935,7 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                   />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{f.message}</p>
-                    <span className="font-mono text-[11px] text-teal-800/80">
+                    <span className="font-mono text-[11px] text-[#0F766E]">
                       {f.severity === 'critical' ? 'Kritik' : 'Küçük'} · +{f.points} puan kazanımı
                     </span>
                   </div>
@@ -999,7 +1025,7 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                   jobDiff.gainedInB.map((kw) => (
                     <span
                       key={kw}
-                      className="rounded-md border border-[#0F766E]/25 bg-teal-50/70 px-2 py-0.5 font-mono text-xs text-teal-950"
+                      className="rounded-md border border-[#0F766E]/25 bg-[#F3F8F7] px-2 py-0.5 font-mono text-xs text-[#0C2127]"
                     >
                       +{kw}
                     </span>
@@ -1077,7 +1103,7 @@ function DeltaBadge({
   }
   if (winner === 'B') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-md bg-teal-50 px-2 py-0.5 font-mono text-xs font-semibold text-[#0F766E] tabular-nums">
+      <span className="inline-flex items-center gap-1 rounded-md bg-[#EAF3F1] px-2 py-0.5 font-mono text-xs font-semibold text-[#0F766E] tabular-nums">
         <Arrow className="h-3.5 w-3.5" aria-hidden="true" />
         {label}
       </span>
