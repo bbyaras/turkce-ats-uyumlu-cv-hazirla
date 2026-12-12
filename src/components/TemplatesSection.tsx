@@ -33,6 +33,10 @@ const MINI_PREVIEWS: Record<string, { heading: string; role: string; accent: str
   'cv-html': { heading: 'A4 YAZDIRMA HTML', role: 'Tek Sütunlu Temiz Baskı CSS Düzeni', accent: 'bg-[#115E59]' },
 };
 
+// Önizlemede şablonun gerçek bölüm sırası gösterilir (Markdown "## " ya da HTML <h2>).
+const sectionTitles = (content: string) =>
+  [...content.matchAll(/^## (.+?)\s*$|<h2[^>]*>(.*?)<\/h2>/gm)].map((m) => m[1] ?? m[2]);
+
 export function TemplatesSection({ onLoadIntoAnalyzer }: TemplatesSectionProps) {
   const [activeCategory, setActiveCategory] = useState<TemplateCategory>('all');
   const [previewItem, setPreviewItem] = useState<CvTemplateItem | null>(null);
@@ -156,11 +160,13 @@ export function TemplatesSection({ onLoadIntoAnalyzer }: TemplatesSectionProps) 
                       <span className={`h-1.5 w-8 rounded-full ${mini.accent}`} aria-hidden="true" />
                     </div>
                     <p className="mt-1 truncate text-[11px] text-stone-500">{mini.role}</p>
-                    <div className="mt-2.5 space-y-1.5">
-                      <div className="h-1.5 w-2/5 rounded-full bg-stone-200" />
-                      <div className="h-1.5 w-11/12 rounded-full bg-stone-100" />
-                      <div className="h-1.5 w-4/5 rounded-full bg-stone-100" />
-                    </div>
+                    <ol className="mt-2.5 flex flex-wrap gap-1" aria-label="Bölüm sırası">
+                      {sectionTitles(tpl.content).map((title) => (
+                        <li key={title} className="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] text-stone-600">
+                          {title}
+                        </li>
+                      ))}
+                    </ol>
                   </div>
                 </div>
 

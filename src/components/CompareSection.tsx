@@ -488,7 +488,7 @@ function CvVersionCard({
           dragging
             ? 'border-[#0F766E] bg-teal-50/70'
             : slot.file
-              ? 'border-teal-400 bg-teal-50/40'
+              ? 'border-[#0F766E]/50 bg-teal-50/40'
               : 'border-[#D4CEC0] bg-[#FAF8F4] hover:border-teal-600/50 hover:bg-teal-50/30'
         }`}
       >
@@ -590,7 +590,7 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
 
             <ArrowRight className="h-4 w-4 text-stone-400 shrink-0" aria-hidden="true" />
 
-            <div className="rounded-xl border border-teal-200/90 bg-teal-50/45 px-4 py-3 text-center min-w-[120px]">
+            <div className="rounded-xl border border-[#0F766E]/25 bg-teal-50/45 px-4 py-3 text-center min-w-[120px]">
               <p className="max-w-[185px] truncate text-[11px] font-medium text-stone-600">
                 {labelB}
               </p>
@@ -608,7 +608,7 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
             <div
               className={`rounded-xl border px-3.5 py-2.5 text-center font-mono text-sm font-bold tabular-nums ${
                 scoreDelta > 0
-                  ? 'border-teal-200 bg-teal-50 text-[#0F766E]'
+                  ? 'border-[#0F766E]/25 bg-teal-50 text-[#0F766E]'
                   : scoreDelta < 0
                     ? 'border-rose-200 bg-rose-50 text-rose-700'
                     : 'border-[#E6E1D6] bg-[#FAF8F4] text-stone-600'
@@ -671,7 +671,7 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                       </div>
                     )}
                   </div>
-                  <div className="rounded-lg border border-teal-200/70 bg-teal-50/30 px-2.5 py-2 space-y-1">
+                  <div className="rounded-lg border border-[#0F766E]/20 bg-teal-50/30 px-2.5 py-2 space-y-1">
                     <span className="flex items-center gap-1 text-[10px] font-medium text-stone-600">
                       <span className="h-1.5 w-1.5 rounded-full bg-[#0F766E] shrink-0" aria-hidden="true" />
                       <span className="truncate">{labelB}</span>
@@ -901,7 +901,7 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
               {findingsDiff.resolvedInB.map((f) => (
                 <li
                   key={f.id}
-                  className="flex items-start gap-2 rounded-xl border border-teal-200/80 bg-teal-50/45 px-3.5 py-2.5 text-xs text-teal-950"
+                  className="flex items-start gap-2 rounded-xl border border-[#0F766E]/25 bg-teal-50/45 px-3.5 py-2.5 text-xs text-teal-950"
                 >
                   <CheckCircle2
                     className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F766E]"
@@ -999,7 +999,7 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                   jobDiff.gainedInB.map((kw) => (
                     <span
                       key={kw}
-                      className="rounded-md border border-teal-200 bg-teal-50/70 px-2 py-0.5 font-mono text-xs text-teal-950"
+                      className="rounded-md border border-[#0F766E]/25 bg-teal-50/70 px-2 py-0.5 font-mono text-xs text-teal-950"
                     >
                       +{kw}
                     </span>
