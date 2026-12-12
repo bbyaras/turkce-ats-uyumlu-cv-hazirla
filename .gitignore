@@ -21,3 +21,5 @@ dist/
 .env.*
 /data/
 .claude/state/
+# Sitede npm kullanılıyor; Google AI Studio bun.lock ekliyor
+bun.lock
