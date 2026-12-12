@@ -462,6 +462,15 @@ function CvVersionCard({
       </div>
 
       {/* Compact File Upload Strip */}
+      <input
+        ref={fileInputRef}
+        id={inputId}
+        type="file"
+        accept=".pdf,.docx,.md,.txt"
+        className="peer sr-only"
+        onChange={(e) => onFileSelected(e.target.files?.[0] ?? null)}
+      />
+
       <label
         htmlFor={inputId}
         onDragOver={(e) => {
@@ -475,7 +484,7 @@ function CvVersionCard({
           const dropped = e.dataTransfer.files?.[0] ?? null;
           if (dropped) onFileSelected(dropped);
         }}
-        className={`flex items-center justify-between gap-3 rounded-xl border border-dashed px-4 py-3 text-xs transition-colors cursor-pointer ${
+        className={`peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal-700 flex items-center justify-between gap-3 rounded-xl border border-dashed px-4 py-3 text-xs transition-colors cursor-pointer ${
           dragging
             ? 'border-[#0F766E] bg-teal-50/70'
             : slot.file
@@ -497,15 +506,6 @@ function CvVersionCard({
         </div>
         <span className="shrink-0 font-mono text-[11px] text-stone-500">PDF·DOCX·MD·TXT</span>
       </label>
-
-      <input
-        ref={fileInputRef}
-        id={inputId}
-        type="file"
-        accept=".pdf,.docx,.md,.txt"
-        className="sr-only"
-        onChange={(e) => onFileSelected(e.target.files?.[0] ?? null)}
-      />
 
       {/* Direct Paste Textarea */}
       <div className="mt-3 flex flex-1 flex-col">

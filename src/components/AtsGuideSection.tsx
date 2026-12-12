@@ -4,6 +4,8 @@ import { EditorialImage } from './EditorialImage';
 import {
   DONT_LIST,
   DO_LIST,
+  BEFORE_AFTER,
+  BEFORE_AFTER_NOTE,
   ECHO_TRAPS,
   GUIDE_INTRO,
   HOW_IT_WORKS,
@@ -124,6 +126,25 @@ export function AtsGuideSection({ onGoToAnalyzer }: AtsGuideSectionProps) {
             ))}
           </ul>
         </div>
+      </section>
+
+      <section className="rounded-2xl border border-[#DFD9CC] bg-white p-6 sm:p-7">
+        <h2 className="text-lg font-bold text-[#0C2127]">Önce ve sonra</h2>
+        <p className="mt-1 text-sm text-stone-600">{BEFORE_AFTER_NOTE}</p>
+        <ul className="mt-5 space-y-3 text-sm leading-relaxed">
+          {BEFORE_AFTER.map((item) => (
+            <li key={item.before} className="grid gap-3 md:grid-cols-2">
+              <p className="rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-stone-700">
+                <strong className="block text-xs font-semibold text-rose-700">Zayıf</strong>
+                {item.before}
+              </p>
+              <p className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 text-stone-700">
+                <strong className="block text-xs font-semibold text-[#0F766E]">Ölçülebilir</strong>
+                {item.after}
+              </p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Keyword Strategy & Echo Traps */}

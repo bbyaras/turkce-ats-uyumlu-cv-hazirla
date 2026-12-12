@@ -21,6 +21,13 @@ ATS yazılımları estetik tasarımı değil, temiz metin yapısını ödüllend
 - **Okunaklı yazı tipi ve uzunluk:** Arial, Calibri, Times New Roman; 10–12 pt, başlıklar 12–14 pt. 1 sayfa (0–8 yıl), en fazla 2 sayfa.
 - **İletişim bilgisi sayfa gövdesinde:** E-posta, telefon, şehir ve LinkedIn üst/alt bilgiye değil ana gövdeye yazılmalı.
 
+## Önce ve sonra
+
+Örnekler kurgudur; yalnız kendi gerçek rakamlarını yaz.
+
+- Satış raporlarından sorumluydum. => Haftalık satış raporunu otomatikleştirip hazırlık süresini 4 saatten 1 saate indirdim.
+- Müşteri şikâyetleriyle ilgilendim. => Ayda ortalama 60 müşteri talebini yanıtladım; çözüm süresini 3 günden 1 güne düşürdüm.
+
 ## Kaçınılması gerekenler
 
 - Tablo, çok sütun, metin kutusu.

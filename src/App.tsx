@@ -21,6 +21,15 @@ import type { LoadedCvDocument } from './engine/fileLoader';
 
 const VALID_SECTIONS: NavSection[] = ['kontrol', 'karsilastir', 'rehber', 'liste', 'sablonlar', 'sss'];
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const BASE_TITLE = 'CV Röntgeni — Türkçe ATS CV kontrolü';
+const SECTION_TITLES: Record<NavSection, string> = {
+  kontrol: BASE_TITLE,
+  karsilastir: 'Karşılaştır — CV Röntgeni',
+  rehber: 'ATS Rehberi — CV Röntgeni',
+  liste: 'Kontrol Listesi — CV Röntgeni',
+  sablonlar: 'Şablonlar — CV Röntgeni',
+  sss: 'Sıkça Sorulan Sorular — CV Röntgeni',
+};
 const KEEP_HISTORY_KEY = 'cv_rontgeni_keep_history';
 
 function readHashSection(): NavSection {
@@ -31,6 +40,9 @@ function readHashSection(): NavSection {
 export default function App() {
   const [activeSection, setActiveSection] = useState<NavSection>(() => readHashSection());
   const [cvText, setCvText] = useState('');
+  useEffect(() => {
+    document.title = SECTION_TITLES[activeSection];
+  }, [activeSection]);
   const [jobText, setJobText] = useState('');
   const [pasteOpen, setPasteOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);

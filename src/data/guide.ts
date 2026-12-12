@@ -30,6 +30,11 @@ function withLead(item: string, keepColon: boolean): Lead {
 export const GUIDE_INTRO = LINES.slice(1).find((l) => l.trim() && !l.startsWith('#'))?.trim() ?? '';
 export const HOW_IT_WORKS = numbered(section('## ATS nasıl çalışır?')).map((i) => withLead(i, false));
 export const DO_LIST = bullets(section('## Yapılması gerekenler')).map((i) => withLead(i, true));
+export const BEFORE_AFTER_NOTE = section('## Önce ve sonra').find((l) => l.trim() && !l.startsWith('- '))?.trim() ?? '';
+export const BEFORE_AFTER = bullets(section('## Önce ve sonra')).map((i) => {
+  const [before, after] = i.split(' => ');
+  return { before, after };
+});
 export const DONT_LIST = bullets(section('## Kaçınılması gerekenler'));
 export const KEYWORD_STEPS = numbered(section('## Anahtar kelime stratejisi'));
 export const ECHO_TRAPS = bullets(section('### Yankı tuzakları'));
