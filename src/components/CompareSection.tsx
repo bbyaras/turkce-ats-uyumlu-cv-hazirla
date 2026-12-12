@@ -495,7 +495,7 @@ function CvVersionCard({
               : `Sürüm ${slotId} dosyasını bırak veya seç`}
           </span>
         </div>
-        <span className="shrink-0 font-mono text-[11px] text-stone-500">PDF·DOCX·MD</span>
+        <span className="shrink-0 font-mono text-[11px] text-stone-500">PDF·DOCX·MD·TXT</span>
       </label>
 
       <input

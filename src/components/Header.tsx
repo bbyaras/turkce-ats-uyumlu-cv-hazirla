@@ -82,7 +82,7 @@ export function Header({ activeSection, onNavigate, onTrySample }: HeaderProps) 
             }}
             className="hidden sm:inline-flex items-center justify-center rounded-lg bg-[#0C2127] px-4 py-2 text-sm font-semibold text-[#F8F6F1] shadow-xs transition-all duration-150 hover:bg-[#14343D] active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
           >
-            Örnekle Dene
+            Örnekle dene
           </button>
 
           <button
@@ -135,7 +135,7 @@ export function Header({ activeSection, onNavigate, onTrySample }: HeaderProps) 
                 }}
                 className="mt-2 inline-flex w-full items-center justify-center rounded-lg bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] cursor-pointer"
               >
-                Örnekle Dene
+                Örnekle dene
               </button>
             </nav>
           </motion.div>
