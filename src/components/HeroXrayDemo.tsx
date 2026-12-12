@@ -60,12 +60,14 @@ export function HeroXrayDemo() {
       <div className="relative z-10 mb-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-semibold text-[#0C2127]">
           <ScanLine className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-          <span>Canlı ATS Tarama Önizlemesi</span>
+          <span className="whitespace-nowrap">
+            <span className="hidden sm:inline">Canlı ATS </span>Tarama Önizlemesi
+          </span>
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="font-mono text-xs font-medium text-stone-600 tabular-nums">
-            %{roundedPct} tarandı
+          <span className="font-mono text-xs font-medium text-stone-600 tabular-nums whitespace-nowrap">
+            %{roundedPct}<span className="hidden sm:inline"> tarandı</span>
           </span>
           <button
             type="button"
@@ -163,7 +165,7 @@ export function HeroXrayDemo() {
                   <span>bağlantı ✓</span>
                 </div>
               </div>
-              <span className="text-[11px] text-amber-300/90">Yazılımın okuduğu</span>
+              <span className="shrink-0 whitespace-nowrap text-[11px] text-amber-300/90">Yazılımın okuduğu</span>
             </div>
 
             <div className="mt-3.5 space-y-3">

@@ -200,11 +200,11 @@ export function TemplatesSection({ onLoadIntoAnalyzer }: TemplatesSectionProps) 
 
                 <button
                   type="button"
-                  onClick={() => handleDownload(tpl)}
+                  onClick={() => handleDownload(tpl)} title={tpl.filename} aria-label={`${tpl.filename} dosyasını indir`}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4CEC0] bg-white px-3.5 py-2 text-xs font-semibold text-[#0C2127] transition-colors hover:bg-[#FAF8F4] cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Download className="h-3.5 w-3.5 text-stone-500" aria-hidden="true" />
-                  İndir ({tpl.filename})
+                  İndir
                 </button>
 
                 <button
