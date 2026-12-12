@@ -19,7 +19,6 @@ import {
 import type { RenderedPdfPage } from '../engine/fileLoader';
 import { generateProTips } from '../engine/proTips';
 import { evaluateCvStructure } from '../engine/structureScore';
-import { KeywordDensityVisualizer } from './KeywordDensityVisualizer';
 import { ProTipsPanel } from './ProTipsPanel';
 import { ReportButton } from './ReportButton';
 import { StructureGaugeCard } from './StructureGaugeCard';
@@ -32,7 +31,6 @@ interface ResultsDashboardProps {
   pdfTotalPages: number;
   fileExt: 'pdf' | 'docx' | 'md' | 'txt';
   hasJobInput: boolean;
-  jobText: string;
   sourceLabel: string;
 }
 
@@ -94,7 +92,6 @@ export function ResultsDashboard({
   pdfTotalPages,
   fileExt,
   hasJobInput,
-  jobText,
   sourceLabel,
 }: ResultsDashboardProps) {
   const [activeTab, setActiveTab] = useState<ResultTab>('xray');
@@ -719,7 +716,7 @@ export function ResultsDashboard({
                 <p className="mt-2.5 text-sm font-medium text-[#0C2127]">
                   {hasJobInput
                     ? 'Eşleşme hesaplanamadı: CV okunamadı veya ilanda anlamlı anahtar kelime yok.'
-                    : 'İlan metni eklemedin. Yukarıdaki İş İlanı alanına metin yapıştırıp yeniden analiz ettiğinde anahtar kelime eşleşmesi ile sıklık/yoğunluk grafiği burada açılır.'}
+                    : 'İlan metni eklemedin. Yukarıdaki İş İlanı alanına metin yapıştırıp yeniden analiz et.'}
                 </p>
               </div>
             ) : (
@@ -803,22 +800,9 @@ export function ResultsDashboard({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-xs text-stone-500">
-                    Eksik kelimeleri yalnızca gerçekten sahip olduğun becerilerse doğal bağlamda ekle.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      document
-                        .getElementById('keyword-density-visualizer')
-                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                    }
-                    className="text-xs font-semibold text-[#0F766E] hover:text-[#115E59] cursor-pointer whitespace-nowrap"
-                  >
-                    Yoğunluk ve sıklık grafiğini gör ↓
-                  </button>
-                </div>
+                <p className="text-xs text-stone-500">
+                  Eksik kelimeleri yalnızca gerçekten sahip olduğun becerilerse doğal bağlamda ekle.
+                </p>
 
                 {result.job.echoes.length > 0 && (
                   <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
@@ -914,15 +898,6 @@ export function ResultsDashboard({
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Keyword Density & Frequency Visualizer (Job vs. Analyzed CV Text) */}
-      {result.job && (
-        <KeywordDensityVisualizer
-          result={result}
-          jobText={jobText}
-          onJumpToLine={jumpToLine}
-        />
-      )}
     </motion.section>
   );
 }
