@@ -601,7 +601,6 @@ export function AnalyzerSection({
               pdfTotalPages={loadedDoc?.pdfTotalPages ?? 0}
               fileExt={loadedDoc?.ext ?? 'md'}
               hasJobInput={jobText.trim().length > 0}
-              jobText={jobText}
               sourceLabel={selectedFile ? selectedFile.name : (restoredSourceLabel ?? 'Yapıştırılan CV metni')}
             />
             <SuggestedKeywordsPanel
