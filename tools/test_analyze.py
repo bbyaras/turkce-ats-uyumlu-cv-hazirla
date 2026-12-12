@@ -151,6 +151,14 @@ class AnalyzeTest(unittest.TestCase):
         self.assertEqual(next(f["points"] for f in r["findings"] if f["message"].startswith("Telefon")), 30)
         self.assertLessEqual(r["score"], 88)
 
+    def test_kariyer_net_dates(self):
+        cv = ("Ayşe Yılmaz\nİş Deneyimleri\nUzman\nÖrnek A.Ş. | Mayıs 2014 - Aralık\n2021\n"
+              "Yönetici\nÖrnek Holding | Ocak 2022 - Hala çalışıyorum\n")
+        result = run(cv)
+        self.assertEqual([e["date"] for e in result["fields"]["experiences"]],
+                         ["Mayıs 2014 - Aralık 2021", "Ocak 2022 - Hala çalışıyorum"])
+        self.assertNotIn("boşluk", messages(result))
+
     def test_date_gap_and_reversed(self):
         cv = ("Ada Deneme\nada@ornek.com | +90 532 000 00 00\n\nÖzet\nBackend geliştirici.\n\nİş Deneyimi\n"
               "Geliştirici, A\n03/2022 - Günümüz\n- API yazdım, süreyi %30 kısalttım\n"
