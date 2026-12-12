@@ -19,7 +19,7 @@
 ## Anahtar kelime
 - [ ] İlanın zorunlu gereksinimlerini inceledim
 - [ ] Sahip olduğum terimleri ilandaki yazımıyla kullandım
-- [ ] İlan eşleşme oranı kabul edilebilir seviyede
+- [ ] Eksik görünen terimleri tek tek gözden geçirdim
 - [ ] Sahip olmadığım hiçbir beceriyi yazmadım
 
 ## Son test
