@@ -426,7 +426,7 @@ function CvVersionCard({
   const labelId = `compare-label-${slotId.toLowerCase()}`;
 
   return (
-    <div className="flex flex-col rounded-2xl border border-[#DFD9CC] bg-white p-5 sm:p-6 shadow-[0_12px_32px_-24px_rgba(12,33,39,0.16)]">
+    <div className="flex min-w-0 flex-col rounded-2xl border border-[#DFD9CC] bg-white p-5 sm:p-6 shadow-[0_12px_32px_-24px_rgba(12,33,39,0.16)]">
       {/* Version Header with Editable Label */}
       <div className="mb-3.5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -484,7 +484,7 @@ function CvVersionCard({
           const dropped = e.dataTransfer.files?.[0] ?? null;
           if (dropped) onFileSelected(dropped);
         }}
-        className={`peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal-700 flex items-center justify-between gap-3 rounded-xl border border-dashed px-4 py-3 text-xs transition-colors cursor-pointer ${
+        className={`peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal-700 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed px-4 py-3 text-xs transition-colors cursor-pointer ${
           dragging
             ? 'border-[#0F766E] bg-[#EAF3F1]'
             : slot.file
