@@ -70,6 +70,7 @@ Is every number labelled · are both sides of every comparison in the same unit/
 | 2026-12-11 | Stated a payment provider's (iyzico) seller requirements from memory; it was wrong | Business, legal or pricing claims: read the provider's own page first and name it as the source |
 | 2026-12-13 | Edited `Header.tsx` while only asked to assess pasted third-party feedback | Pasted review/suggestions = assess and list, then ask before editing any file |
 | 2026-12-13 | Conceded the user's reading of a price without re-reading the page; the figure was per month | When a number is disputed, open the source again before agreeing or recalculating |
+| 2026-12-13 | Claimed a code gap (template load skipping the stale-result guard) without reading the function it calls; there was none | Before reporting a missing guard or a bug from reading code, follow the call into the callee; otherwise say "not verified" |
 
 ## §7 Never
 
