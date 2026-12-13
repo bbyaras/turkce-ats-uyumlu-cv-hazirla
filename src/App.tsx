@@ -298,7 +298,7 @@ export default function App() {
               >
                 MIT lisansı (GitHub)
               </a>
-              . Barış Berk Yaraş tarafından geliştirilmiştir.
+              .
             </p>
             <a
               href="mailto:barisberky@gmail.com?subject=CV%20R%C3%B6ntgeni"
