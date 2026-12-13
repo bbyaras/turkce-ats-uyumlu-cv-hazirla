@@ -25,8 +25,15 @@ import {
   type CvComparisonSummary,
 } from '../engine/cvCompare';
 import { SAMPLE_CV_TR, SAMPLE_JOB_TR } from '../data/content';
+import type { CategoryKey } from '../engine/types';
 
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+const CATEGORY_LABELS: Record<CategoryKey, string> = {
+  okunabilirlik: 'Okunabilirlik',
+  yapi: 'Yapı',
+  icerik: 'İçerik gücü',
+};
 
 interface CvSlotState {
   label: string;
@@ -79,6 +86,12 @@ export function CompareSection() {
   const resultsAnchorRef = useRef<HTMLDivElement>(null);
   const runIdRef = useRef(0);
 
+  const invalidateComparison = () => {
+    runIdRef.current++;
+    setIsComparing(false);
+    setComparison(null);
+  };
+
   useEffect(() => {
     if (!comparison) return;
     const timer = setTimeout(() => {
@@ -91,7 +104,7 @@ export function CompareSection() {
     which: 'A' | 'B',
     file: File | null,
   ) => {
-    setComparison(null);
+    invalidateComparison();
     setStatusMsg('');
     const setter = which === 'A' ? setSlotA : setSlotB;
     const defaultLabel = which === 'A' ? 'Sürüm A' : 'Sürüm B';
@@ -138,8 +151,8 @@ export function CompareSection() {
     setStatusMsg('');
     try {
       const [outcomeA, outcomeB] = await Promise.all([
-        runLocalCvAnalysis(targetA.file, targetA.text, targetJob),
-        runLocalCvAnalysis(targetB.file, targetB.text, targetJob),
+        runLocalCvAnalysis(targetA.file, targetA.text, targetJob, { renderPages: false }),
+        runLocalCvAnalysis(targetB.file, targetB.text, targetJob, { renderPages: false }),
       ]);
       if (mine !== runIdRef.current) return;
       const summary = compareCvAnalyses(
@@ -163,12 +176,12 @@ export function CompareSection() {
 
   const handleTrySampleComparison = async () => {
     const nextA: CvSlotState = {
-      label: 'Eski CV (Sürüm A)',
+      label: 'Eski CV',
       file: null,
       text: SAMPLE_COMPARE_OLD_CV_TR,
     };
     const nextB: CvSlotState = {
-      label: 'Güncellenmiş CV (Sürüm B)',
+      label: 'Güncel CV',
       file: null,
       text: SAMPLE_CV_TR,
     };
@@ -207,19 +220,19 @@ export function CompareSection() {
             fileInputRef={fileInputARef}
             onLabelChange={(label) => {
               setSlotA((prev) => ({ ...prev, label }));
-              setComparison(null);
+              invalidateComparison();
             }}
             onTextChange={(text) => {
               setSlotA((prev) => ({ ...prev, text, file: null }));
               if (fileInputARef.current) fileInputARef.current.value = '';
-              setComparison(null);
+              invalidateComparison();
               setStatusMsg('');
             }}
             onFileSelected={(file) => void handleFileChange('A', file)}
             onClear={() => {
               setSlotA({ label: 'Sürüm A', file: null, text: '' });
               if (fileInputARef.current) fileInputARef.current.value = '';
-              setComparison(null);
+              invalidateComparison();
             }}
           />
 
@@ -230,19 +243,19 @@ export function CompareSection() {
             fileInputRef={fileInputBRef}
             onLabelChange={(label) => {
               setSlotB((prev) => ({ ...prev, label }));
-              setComparison(null);
+              invalidateComparison();
             }}
             onTextChange={(text) => {
               setSlotB((prev) => ({ ...prev, text, file: null }));
               if (fileInputBRef.current) fileInputBRef.current.value = '';
-              setComparison(null);
+              invalidateComparison();
               setStatusMsg('');
             }}
             onFileSelected={(file) => void handleFileChange('B', file)}
             onClear={() => {
               setSlotB({ label: 'Sürüm B', file: null, text: '' });
               if (fileInputBRef.current) fileInputBRef.current.value = '';
-              setComparison(null);
+              invalidateComparison();
             }}
           />
         </div>
@@ -305,7 +318,7 @@ export function CompareSection() {
                         if (!f) return;
                         try {
                           setSharedJobText(await f.text());
-                          setComparison(null);
+                          invalidateComparison();
                         } catch {
                           setStatusMsg('İlan dosyası okunamadı.');
                         }
@@ -316,7 +329,7 @@ export function CompareSection() {
                         type="button"
                         onClick={() => {
                           setSharedJobText('');
-                          setComparison(null);
+                          invalidateComparison();
                         }}
                         className="font-medium text-stone-500 hover:text-[#0C2127] cursor-pointer"
                       >
@@ -331,7 +344,7 @@ export function CompareSection() {
                   value={sharedJobText}
                   onChange={(e) => {
                     setSharedJobText(e.target.value);
-                    setComparison(null);
+                    invalidateComparison();
                   }}
                   placeholder="Aynı iş ilanında hangi CV sürümünün daha yüksek anahtar kelime eşleşmesi yakaladığını görmek için ilan metnini buraya yapıştır."
                   className="w-full rounded-xl border border-[#DFD9CC] bg-[#FAF8F4] p-3.5 text-sm leading-relaxed text-[#0C2127] placeholder:text-stone-400 focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/15"
@@ -453,10 +466,11 @@ function CvVersionCard({
             type="button"
             onClick={onClear}
             aria-label={`Sürüm ${slotId} alanını temizle`}
-            className="inline-flex items-center gap-1 text-xs font-medium text-stone-500 hover:text-rose-600 cursor-pointer shrink-0"
+            title="Temizle"
+            className="inline-flex items-center gap-1 rounded-md p-1 sm:p-0 text-xs font-medium text-stone-500 hover:text-rose-600 cursor-pointer shrink-0"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
-            Temizle
+            <span className="hidden sm:inline">Temizle</span>
           </button>
         )}
       </div>
@@ -575,7 +589,10 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3 shrink-0">
             <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex sm:items-center sm:gap-3">
               <div className="rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2.5 sm:px-4 sm:py-3 text-center sm:min-w-[124px]">
-                <p className="mx-auto max-w-[140px] sm:max-w-[185px] truncate text-[11px] font-medium text-stone-500">
+                <p
+                  title={labelA}
+                  className="mx-auto max-w-[140px] sm:max-w-[185px] truncate text-[11px] font-medium text-stone-500"
+                >
                   {labelA}
                 </p>
                 <p
@@ -587,12 +604,20 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                   {resultA.score}
                   <span className="text-xs font-normal text-stone-400">/100</span>
                 </p>
+                {resultA.capped && (
+                  <p className="mt-1 text-[10px] leading-tight font-medium text-rose-700">
+                    Kritik sorun: {resultA.score}&apos;da sınırlı (sınırsız {resultA.uncapped})
+                  </p>
+                )}
               </div>
 
               <ArrowRight className="h-4 w-4 text-stone-400 shrink-0" aria-hidden="true" />
 
               <div className="rounded-xl border border-[#0F766E]/25 bg-[#F3F8F7] px-3 py-2.5 sm:px-4 sm:py-3 text-center sm:min-w-[124px]">
-                <p className="mx-auto max-w-[140px] sm:max-w-[185px] truncate text-[11px] font-medium text-stone-600">
+                <p
+                  title={labelB}
+                  className="mx-auto max-w-[140px] sm:max-w-[185px] truncate text-[11px] font-medium text-stone-600"
+                >
                   {labelB}
                 </p>
                 <p
@@ -604,6 +629,11 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                   {resultB.score}
                   <span className="text-xs font-normal text-stone-400">/100</span>
                 </p>
+                {resultB.capped && (
+                  <p className="mt-1 text-[10px] leading-tight font-medium text-rose-700">
+                    Kritik sorun: {resultB.score}&apos;da sınırlı (sınırsız {resultB.uncapped})
+                  </p>
+                )}
               </div>
             </div>
 
@@ -660,7 +690,7 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                       >
                         A
                       </span>
-                      <span className="truncate">{labelA}</span>
+                      <span title={labelA} className="truncate">{labelA}</span>
                     </span>
                     <p
                       className={`font-mono text-xs tabular-nums ${
@@ -688,7 +718,7 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                       >
                         B
                       </span>
-                      <span className="truncate">{labelB}</span>
+                      <span title={labelB} className="truncate">{labelB}</span>
                     </span>
                     <p
                       className={`font-mono text-xs tabular-nums ${
@@ -833,7 +863,7 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                     >
                       A
                     </span>
-                    <span className="truncate">{labelA}</span>
+                    <span title={labelA} className="truncate">{labelA}</span>
                   </span>
                   <SectionStatusCell
                     found={sec.foundA}
@@ -849,7 +879,7 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                     >
                       B
                     </span>
-                    <span className="truncate">{labelB}</span>
+                    <span title={labelB} className="truncate">{labelB}</span>
                   </span>
                   <SectionStatusCell
                     found={sec.foundB}
@@ -908,7 +938,8 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
       </div>
 
       {/* Findings Diff Grid */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="space-y-2.5">
+        <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-[#DFD9CC] bg-white p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2 border-b border-[#EAE5DA] pb-3">
             <h3 className="text-sm font-bold text-[#0F766E]">
@@ -936,7 +967,8 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{f.message}</p>
                     <span className="font-mono text-[11px] text-[#0F766E]">
-                      {f.severity === 'critical' ? 'Kritik' : 'Küçük'} · +{f.points} puan kazanımı
+                      {f.severity === 'critical' ? 'Kritik' : 'Küçük'} · {CATEGORY_LABELS[f.category]} kategorisinde +{f.points}
+                      {f.severity === 'critical' ? ' (49 tavanını etkiler)' : ''}
                     </span>
                   </div>
                 </li>
@@ -979,7 +1011,8 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{f.message}</p>
                     <span className="font-mono text-[11px] text-rose-800/80">
-                      {f.severity === 'critical' ? 'Kritik' : 'Küçük'} · −{f.points} puan
+                      {f.severity === 'critical' ? 'Kritik' : 'Küçük'} · {CATEGORY_LABELS[f.category]} kategorisinde −{f.points}
+                      {f.severity === 'critical' ? ' (49 tavanı uygular)' : ''}
                     </span>
                   </div>
                 </li>
@@ -1000,6 +1033,12 @@ function ComparisonResultsView({ comparison }: { comparison: CvComparisonSummary
             </div>
           )}
         </div>
+        </div>
+        {(findingsDiff.resolvedInB.length > 0 || findingsDiff.introducedInB.length > 0) && (
+          <p className="px-1 text-xs leading-relaxed text-stone-500">
+            Not: Puanlar ilgili kategori içindir; kategori ağırlıkları ve 49 kritik tavanı yüzünden toplamları genel puan farkına eşit olmaz.
+          </p>
+        )}
       </div>
 
       {/* Job Keywords Diff (only when a shared job description was analyzed) */}

@@ -59,10 +59,12 @@ def stem(t: str) -> str:
 
 STOPWORDS = {fold(w) for w in (_STOP_TR + _STOP_EN).split()}
 STOP_STEMS = {w[:5] for w in STOPWORDS if len(w) > 5}
+# Kök üzerinden engellenirse gerçek İK terimlerini (çalışan, çalışma) götürecek genel fiiller
+EXACT_STOPWORDS = {fold(w) for w in ("çalışmış", "çalışmak")}
 
 
 def is_stop(t: str) -> bool:
-    return t in STOPWORDS or stem(t) in STOP_STEMS
+    return t in STOPWORDS or t in EXACT_STOPWORDS or stem(t) in STOP_STEMS
 
 
 _TOKEN = re.compile(r"[a-zçğıöşü0-9][a-zçğıöşü0-9+#./-]*[a-zçğıöşü0-9+#]|[a-zçğıöşü]")

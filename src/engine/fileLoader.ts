@@ -20,6 +20,10 @@ export interface LoadedCvDocument {
   docxHeaderInfo: DocxHeaderInfo | null;
 }
 
+export interface LoadCvFileOptions {
+  renderPages?: boolean;
+}
+
 const MAX_RENDER_PAGES = 5;
 
 function decodeXmlEntities(str: string): string {
@@ -86,7 +90,7 @@ interface PdfJsTextItem {
   hasEOL?: boolean;
 }
 
-async function parsePdf(file: File): Promise<LoadedCvDocument> {
+async function parsePdf(file: File, renderPages = true): Promise<LoadedCvDocument> {
   const pdfjsLib = await import('pdfjs-dist');
   const workerUrl = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
   pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -140,7 +144,7 @@ async function parsePdf(file: File): Promise<LoadedCvDocument> {
         pdfItems.push([n, x, y, t.width ?? 0, base.width, t.str ?? '']);
       }
 
-      if (n <= MAX_RENDER_PAGES) {
+      if (renderPages && n <= MAX_RENDER_PAGES) {
         const viewport = page.getViewport({ scale: 1.5 });
         const canvas = document.createElement('canvas');
         canvas.width = viewport.width;
@@ -187,9 +191,13 @@ async function parsePdf(file: File): Promise<LoadedCvDocument> {
   }
 }
 
-export async function loadCvFile(file: File): Promise<LoadedCvDocument> {
+export async function loadCvFile(
+  file: File,
+  options: LoadCvFileOptions = {},
+): Promise<LoadedCvDocument> {
+  const { renderPages = true } = options;
   const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-  if (ext === 'pdf') return parsePdf(file);
+  if (ext === 'pdf') return parsePdf(file, renderPages);
   if (ext === 'docx') return parseDocx(file);
   if (ext === 'md' || ext === 'txt') {
     const text = await file.text();
