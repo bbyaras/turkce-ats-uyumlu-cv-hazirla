@@ -12,9 +12,12 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 import zipfile
 from collections import Counter
 from pathlib import Path
+
+MAX_DOCX_XML_BYTES = 10 * 1024 * 1024  # ZIP bombasına karşı açılmış XML üst sınırı (10 MB)
 
 SECTIONS = {
     "Deneyim": ["deneyim", "tecrübe", "experience", "employment", "work history", "iş geçmişi"],
@@ -111,9 +114,21 @@ def read_pdf(p: Path) -> tuple[str, int | None]:
     sys.exit("PDF okumak için `pip install pypdf` veya poppler'ın `pdftotext` aracı gerekir.")
 
 
+def read_zip_xml(z: zipfile.ZipFile, name: str, limit: int = MAX_DOCX_XML_BYTES) -> str:
+    """DOCX içindeki XML dosyasını boyut sınırı ve güvenli UTF-8 çözümlemesiyle okur."""
+    info = z.getinfo(name)
+    if info.file_size > limit:
+        raise ValueError("DOCX içeriği çok büyük (10 MB sınırı aşıldı).")
+    with z.open(info) as fh:
+        raw = fh.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError("DOCX içeriği çok büyük (10 MB sınırı aşıldı).")
+    return raw.decode("utf-8", "replace")
+
+
 def read_docx(p: Path) -> tuple[str, list[tuple[bool, str]]]:
     with zipfile.ZipFile(p) as z:
-        xml = z.read("word/document.xml").decode("utf-8")
+        xml = read_zip_xml(z, "word/document.xml")
     extra = []
     if "<w:tbl>" in xml or "<w:tbl " in xml:
         extra.append((True, "Word dosyasında tablo var; ATS tabloları yanlış okuyabilir."))
@@ -130,11 +145,11 @@ def load(path: str) -> tuple[str, int | None, list[tuple[bool, str]]]:
     ext = p.suffix.lower()
     if ext == ".pdf":
         text, pages = read_pdf(p)
-        return text, pages, []
+        return unicodedata.normalize("NFC", text), pages, []
     if ext == ".docx":
         text, extra = read_docx(p)
-        return text, None, extra
-    return p.read_text(encoding="utf-8-sig"), None, []
+        return unicodedata.normalize("NFC", text), None, extra
+    return unicodedata.normalize("NFC", p.read_text(encoding="utf-8-sig", errors="replace")), None, []
 
 
 # ---------- Kontroller ----------

@@ -1,3 +1,37 @@
+export const MAX_JOB_RESPONSE_BYTES = 2 * 1024 * 1024;
+
+function isPrivateOrLocalHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host === '0.0.0.0'
+  ) {
+    return true;
+  }
+  if (host.includes(':')) {
+    return (
+      host === '::1' ||
+      host === '::' ||
+      host.startsWith('fc') ||
+      host.startsWith('fd') ||
+      host.startsWith('fe80:')
+    );
+  }
+  const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!ipv4) return false;
+  const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168)
+  );
+}
+
 export interface NormalizedUrlSuccess {
   ok: true;
   url: string;
@@ -61,8 +95,13 @@ export function normalizeJobUrl(raw: string): NormalizedUrlResult {
   }
 
   const host = parsed.hostname.toLowerCase();
-  const isLocalhost = host === 'localhost' || host === '127.0.0.1';
-  if (!isLocalhost && (!host.includes('.') || host.startsWith('.') || host.endsWith('.'))) {
+  if (isPrivateOrLocalHost(host)) {
+    return {
+      ok: false,
+      error: 'Yerel veya özel ağ adresleri desteklenmez. Herkese açık bir ilan bağlantısı gir.',
+    };
+  }
+  if (!host.includes('.') || host.startsWith('.') || host.endsWith('.')) {
     return {
       ok: false,
       error: 'Geçerli bir alan adı içeren bağlantı gir (ör. https://sirket.com/kariyer/ilan).',
@@ -154,11 +193,15 @@ export function decodeHtmlEntities(input: string): string {
   return input.replace(/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, (match, code: string) => {
     if (code.startsWith('#x') || code.startsWith('#X')) {
       const num = Number.parseInt(code.slice(2), 16);
-      return Number.isFinite(num) ? String.fromCodePoint(num) : match;
+      return Number.isInteger(num) && num >= 0 && num <= 0x10ffff
+        ? String.fromCodePoint(num)
+        : match;
     }
     if (code.startsWith('#')) {
       const num = Number.parseInt(code.slice(1), 10);
-      return Number.isFinite(num) ? String.fromCodePoint(num) : match;
+      return Number.isInteger(num) && num >= 0 && num <= 0x10ffff
+        ? String.fromCodePoint(num)
+        : match;
     }
     return NAMED_ENTITIES[code] ?? match;
   });
@@ -319,6 +362,57 @@ export function countWords(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
+async function readResponseTextBounded(
+  response: Response,
+  maxBytes: number,
+): Promise<{ ok: true; text: string } | { ok: false; error: string }> {
+  const declaredLen = Number(response.headers.get('content-length'));
+  if (Number.isFinite(declaredLen) && declaredLen > maxBytes) {
+    return {
+      ok: false,
+      error: 'İlan sayfası çok büyük (2 MB sınırı aşıldı). İlan metnini aşağıdaki kutuya yapıştırabilirsin.',
+    };
+  }
+
+  if (response.body && typeof response.body.getReader === 'function') {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder('utf-8', { fatal: false });
+    let total = 0;
+    const chunks: string[] = [];
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          total += value.byteLength;
+          if (total > maxBytes) {
+            void reader.cancel();
+            return {
+              ok: false,
+              error:
+                'İlan sayfası çok büyük (2 MB sınırı aşıldı). İlan metnini aşağıdaki kutuya yapıştırabilirsin.',
+            };
+          }
+          chunks.push(decoder.decode(value, { stream: true }));
+        }
+      }
+      chunks.push(decoder.decode());
+      return { ok: true, text: chunks.join('') };
+    } finally {
+      reader.releaseLock();
+    }
+  }
+
+  const text = await response.text();
+  if (new TextEncoder().encode(text).byteLength > maxBytes) {
+    return {
+      ok: false,
+      error: 'İlan sayfası çok büyük (2 MB sınırı aşıldı). İlan metnini aşağıdaki kutuya yapıştırabilirsin.',
+    };
+  }
+  return { ok: true, text };
+}
+
 export async function fetchJobPostingFromUrl(
   rawUrl: string,
   fetchImpl: typeof fetch = fetch,
@@ -349,6 +443,15 @@ export async function fetchJobPostingFromUrl(
     }
 
     const contentType = (response.headers.get('content-type') ?? '').toLowerCase();
+    const bodyRead = await readResponseTextBounded(response, MAX_JOB_RESPONSE_BYTES);
+    if (!bodyRead.ok) {
+      return {
+        ok: false,
+        error: bodyRead.error,
+        suggestPaste: true,
+      };
+    }
+
     let extracted: { text: string; title: string | null };
 
     if (
@@ -356,10 +459,10 @@ export async function fetchJobPostingFromUrl(
       target.format === 'lever-json' ||
       contentType.includes('application/json')
     ) {
-      const json = await response.json();
+      const json: unknown = JSON.parse(bodyRead.text);
       extracted = extractJobTextFromJson(json, target.format);
     } else {
-      const rawBody = await response.text();
+      const rawBody = bodyRead.text;
       if (target.format === 'raw-text' || contentType.includes('text/plain') || contentType.includes('text/markdown')) {
         extracted = { text: rawBody.trim(), title: null };
       } else if (contentType.includes('text/html') || /<html|<body|<div|<p\b/i.test(rawBody)) {

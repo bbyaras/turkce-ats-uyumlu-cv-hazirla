@@ -258,6 +258,7 @@ export function ReportExportModal({
                     ref={previewFrameRef}
                     title="PDF Özet Rapor Önizlemesi"
                     srcDoc={reportHtml}
+                    sandbox="allow-modals allow-same-origin"
                     className="h-[420px] w-full rounded-lg border border-[#DDD7C9] bg-white shadow-xs lg:h-[520px]"
                   />
                 </div>

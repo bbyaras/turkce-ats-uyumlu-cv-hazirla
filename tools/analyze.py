@@ -8,6 +8,7 @@ Puan bu aracın kurallarına göre bir tahmindir; gerçek ATS'lerin ortak bir pu
 import json
 import re
 import sys
+import unicodedata
 import zipfile
 from datetime import date
 from pathlib import Path
@@ -315,9 +316,19 @@ def column_pages(items: list) -> list[int]:
 
 
 def docx_header_only(path: str, body: str) -> list[dict]:
+    remaining = ats_check.MAX_DOCX_XML_BYTES
+    parts: list[str] = []
     with zipfile.ZipFile(path) as z:
-        xml = "".join(z.read(n).decode("utf-8") for n in z.namelist() if re.match(r"word/(header|footer)\d*\.xml$", n))
-    head = re.sub(r"<[^>]+>", "", re.sub(r"</w:p>", "\n", xml))
+        for n in z.namelist():
+            if not re.match(r"word/(header|footer)\d*\.xml$", n):
+                continue
+            chunk = ats_check.read_zip_xml(z, n, limit=remaining)
+            remaining -= len(chunk.encode("utf-8"))
+            if remaining < 0:
+                raise ValueError("DOCX içeriği çok büyük (10 MB sınırı aşıldı).")
+            parts.append(chunk)
+    xml = "".join(parts)
+    head = unicodedata.normalize("NFC", re.sub(r"<[^>]+>", "", re.sub(r"</w:p>", "\n", xml)))
     out = []
     for label, pattern in (("E-posta", EMAIL), ("Telefon", PHONE)):
         if pattern.search(head) and not pattern.search(body):
@@ -421,6 +432,7 @@ def analyze(path: str, job: str = "", items: list | None = None) -> dict:
     findings.sort(key=lambda f: (f["severity"] != "critical", -f["points"]))
 
     match = None
+    job = unicodedata.normalize("NFC", job)
     if job.strip() and not unreadable:
         found, missing, pct = ats_check.keyword_match(cv, job)
         if pct is not None:

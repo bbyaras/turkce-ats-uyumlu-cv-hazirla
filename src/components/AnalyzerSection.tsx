@@ -12,7 +12,12 @@ import {
 } from 'lucide-react';
 import type { AnalysisResult } from '../engine/types';
 import { analyzeWithPython, mdToHtml, warmUpPython } from '../engine/pythonBridge';
-import { loadCvFile, type LoadedCvDocument } from '../engine/fileLoader';
+import {
+  loadCvFile,
+  MAX_CV_FILE_BYTES,
+  MAX_JOB_FILE_BYTES,
+  type LoadedCvDocument,
+} from '../engine/fileLoader';
 import { SAMPLE_CV_TR, SAMPLE_JOB_TR } from '../data/content';
 import { HeroXrayDemo } from './HeroXrayDemo';
 import { ResultsDashboard } from './ResultsDashboard';
@@ -138,6 +143,10 @@ export function AnalyzerSection({
       setStatusMsg('Desteklenen formatlar: PDF, DOCX, MD, TXT.');
       return;
     }
+    if (file.size > MAX_CV_FILE_BYTES) {
+      setStatusMsg('Dosya boyutu en fazla 10 MB olabilir.');
+      return;
+    }
     setSelectedFile(file);
     setCvText('');
     if (ext === 'md' || ext === 'txt') {
@@ -152,6 +161,10 @@ export function AnalyzerSection({
 
   const handleJobFileSelected = async (file: File | null) => {
     if (!file) return;
+    if (file.size > MAX_JOB_FILE_BYTES) {
+      setStatusMsg('İlan dosyası en fazla 2 MB olabilir.');
+      return;
+    }
     setResult(null);
     try {
       const txt = await file.text();
@@ -676,7 +689,13 @@ export function AnalyzerSection({
         </div>
       </section>
 
-      <iframe ref={printFrameRef} title="Yazdırma" aria-hidden="true" className="hidden" />
+      <iframe
+        ref={printFrameRef}
+        title="Yazdırma"
+        aria-hidden="true"
+        sandbox="allow-modals allow-same-origin"
+        className="hidden"
+      />
     </div>
   );
 }

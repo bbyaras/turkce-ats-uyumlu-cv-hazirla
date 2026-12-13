@@ -180,6 +180,37 @@ class AnalyzeTest(unittest.TestCase):
         self.assertIn("1 boşluk var (en uzunu 8 ay)", msgs)  # 07/2021 - 02/2022
         self.assertNotIn("boşluk", messages(run(cv.replace("01/2019 - 06/2021", "01/2019 - 12/2021"))))
 
+    def test_nfd_turkish_cv_normalized_to_nfc(self):
+        import unicodedata
+        cv = (
+            "Ahmet Yılmaz\nahmet@ornek.com | +90 532 111 22 33\n\n"
+            "Özet\nKıdemli yazılım geliştirici.\n\n"
+            "İş Deneyimi\nYazılım Mühendisi — Örnek A.Ş.\n01/2022 - Günümüz\n"
+            "- REST API yanıt süresini %35 düşürdüm ve 2M istek işledim.\n"
+            "- PostgreSQL sorgularını hızlandırarak rapor süresini 40 dk'dan 6 dk'ya indirdim.\n"
+            "- 4 kişilik ekiple üretim hatalarını %20 azalttım.\n\n"
+            "Eğitim\nBilgisayar Mühendisliği — Örnek Üniversitesi, 2016 - 2020\n\n"
+            "Yetenekler\nPython, PostgreSQL, Docker, Güvenlik\n"
+        ) + "deneme " * 90
+        nfd_cv = unicodedata.normalize("NFD", cv)
+        nfd_job = unicodedata.normalize("NFD", "Güvenlik, PostgreSQL, Python, Docker")
+        r = run(nfd_cv, nfd_job)
+        self.assertFalse(r["capped"], messages(r))
+        self.assertIn("egitim", [s["kind"] for s in r["fields"]["sections"]])
+        self.assertEqual(len(r["fields"]["experiences"]), 1)
+        self.assertIsNotNone(r["job"])
+        self.assertEqual(r["job"]["percent"], 100)
+
+    def test_docx_xml_size_limit_blocks_zip_bomb(self):
+        import ats_check
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "bomb.docx"
+            with zipfile.ZipFile(p, "w", compression=zipfile.ZIP_DEFLATED) as z:
+                z.writestr("word/document.xml", "<w:p>" + ("a" * 2048) + "</w:p>")
+            with zipfile.ZipFile(p) as z:
+                with self.assertRaises(ValueError):
+                    ats_check.read_zip_xml(z, "word/document.xml", limit=1024)
+
 
 if __name__ == "__main__":
     unittest.main()

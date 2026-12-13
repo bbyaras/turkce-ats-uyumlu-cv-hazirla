@@ -24,6 +24,10 @@ export interface LoadCvFileOptions {
   renderPages?: boolean;
 }
 
+export const MAX_CV_FILE_BYTES = 10 * 1024 * 1024;
+export const MAX_JOB_FILE_BYTES = 2 * 1024 * 1024;
+export const MAX_DOCX_XML_BYTES = 10 * 1024 * 1024;
+const MAX_PDF_PAGES = 20;
 const MAX_RENDER_PAGES = 5;
 
 function decodeXmlEntities(str: string): string {
@@ -33,7 +37,68 @@ function decodeXmlEntities(str: string): string {
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
+    .replace(/&#(\d+);/g, (match, code) => {
+      const num = Number.parseInt(code, 10);
+      return Number.isInteger(num) && num >= 0 && num <= 0x10ffff ? String.fromCodePoint(num) : match;
+    });
+}
+
+interface JSZipInternalStream {
+  on(event: 'data', cb: (chunk: Uint8Array) => void): JSZipInternalStream;
+  on(event: 'error', cb: (err: unknown) => void): JSZipInternalStream;
+  on(event: 'end', cb: () => void): JSZipInternalStream;
+  pause(): JSZipInternalStream;
+  resume(): JSZipInternalStream;
+}
+
+type StreamableZipEntry = JSZip.JSZipObject & {
+  internalStream?: (type: 'uint8array') => JSZipInternalStream;
+};
+
+async function readBoundedZipXml(
+  entry: JSZip.JSZipObject,
+  remainingBytes: { value: number },
+): Promise<string> {
+  const streamable = entry as StreamableZipEntry;
+  if (typeof streamable.internalStream === 'function') {
+    const stream = streamable.internalStream('uint8array');
+    const decoder = new TextDecoder('utf-8', { fatal: false });
+    const chunks: string[] = [];
+    return new Promise<string>((resolve, reject) => {
+      let settled = false;
+      stream
+        .on('data', (chunk) => {
+          if (settled) return;
+          remainingBytes.value -= chunk.byteLength;
+          if (remainingBytes.value < 0) {
+            settled = true;
+            stream.pause();
+            reject(new Error('DOCX içeriği çok büyük (10 MB sınırı aşıldı).'));
+            return;
+          }
+          chunks.push(decoder.decode(chunk, { stream: true }));
+        })
+        .on('error', (err) => {
+          if (settled) return;
+          settled = true;
+          reject(err);
+        })
+        .on('end', () => {
+          if (settled) return;
+          settled = true;
+          chunks.push(decoder.decode());
+          resolve(chunks.join(''));
+        })
+        .resume();
+    });
+  }
+
+  const bytes = await entry.async('uint8array');
+  remainingBytes.value -= bytes.byteLength;
+  if (remainingBytes.value < 0) {
+    throw new Error('DOCX içeriği çok büyük (10 MB sınırı aşıldı).');
+  }
+  return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
 }
 
 function xmlToPlainText(xml: string): string {
@@ -48,7 +113,8 @@ async function parseDocx(file: File): Promise<LoadedCvDocument> {
   if (!docEntry) {
     throw new Error('Geçerli bir DOCX dosyası değil (word/document.xml bulunamadı).');
   }
-  const xml = await docEntry.async('string');
+  const remainingBytes = { value: MAX_DOCX_XML_BYTES };
+  const xml = await readBoundedZipXml(docEntry, remainingBytes);
   const extraWarnings: ExtraWarning[] = [];
   if (xml.includes('<w:tbl>') || xml.includes('<w:tbl ')) {
     extraWarnings.push({
@@ -67,7 +133,7 @@ async function parseDocx(file: File): Promise<LoadedCvDocument> {
   for (const name of Object.keys(zip.files)) {
     if (/^word\/(header|footer)\d*\.xml$/.test(name)) {
       const f = zip.file(name);
-      if (f) headerFooterXml += await f.async('string');
+      if (f) headerFooterXml += await readBoundedZipXml(f, remainingBytes);
     }
   }
 
@@ -101,11 +167,12 @@ async function parsePdf(file: File, renderPages = true): Promise<LoadedCvDocumen
   try {
     const doc = await loadingTask.promise;
     const totalPages = doc.numPages;
+    const pagesToScan = Math.min(totalPages, MAX_PDF_PAGES);
     const pdfItems: PdfTextItemTuple[] = [];
     const pdfPages: RenderedPdfPage[] = [];
     const pageTexts: string[] = [];
 
-    for (let n = 1; n <= totalPages; n++) {
+    for (let n = 1; n <= pagesToScan; n++) {
       const page = await doc.getPage(n);
       const base = page.getViewport({ scale: 1 });
       const textContent = await page.getTextContent();
@@ -195,6 +262,9 @@ export async function loadCvFile(
   file: File,
   options: LoadCvFileOptions = {},
 ): Promise<LoadedCvDocument> {
+  if (file.size > MAX_CV_FILE_BYTES) {
+    throw new Error('Dosya boyutu en fazla 10 MB olabilir.');
+  }
   const { renderPages = true } = options;
   const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
   if (ext === 'pdf') return parsePdf(file, renderPages);
