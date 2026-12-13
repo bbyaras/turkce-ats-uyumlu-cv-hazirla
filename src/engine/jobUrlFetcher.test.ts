@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  decodeHtmlEntities,
   extractJobTextFromHtml,
   extractJobTextFromJson,
   fetchJobPostingFromUrl,
+  MAX_JOB_RESPONSE_BYTES,
   normalizeJobUrl,
   resolveFetchTarget,
 } from './jobUrlFetcher';
@@ -30,6 +32,31 @@ test('normalizeJobUrl rejects empty, whitespace, unsafe schemes, and invalid hos
   assert.equal(normalizeJobUrl('javascript:alert(1)').ok, false);
   assert.equal(normalizeJobUrl('data:text/html,hi').ok, false);
   assert.equal(normalizeJobUrl('gecersiz-link').ok, false);
+  assert.equal(normalizeJobUrl('http://localhost:3000/job').ok, false);
+  assert.equal(normalizeJobUrl('http://127.0.0.1:8080/job').ok, false);
+  assert.equal(normalizeJobUrl('http://192.168.1.10/job').ok, false);
+  assert.equal(normalizeJobUrl('https://[::1]/job').ok, false);
+  assert.equal(normalizeJobUrl('https://fcbarcelona.com/careers/engineer').ok, true);
+  assert.equal(normalizeJobUrl('https://fdm.com/jobs/analyst').ok, true);
+});
+
+test('decodeHtmlEntities ignores out-of-range numeric entities without throwing RangeError', () => {
+  assert.equal(decodeHtmlEntities('A&#99999999;B&#x110000;C&#65;'), 'A&#99999999;B&#x110000;CA');
+});
+
+test('fetchJobPostingFromUrl rejects oversized responses above 2 MB limit', async () => {
+  const mockTooBig: typeof fetch = async () =>
+    new Response('a'.repeat(MAX_JOB_RESPONSE_BYTES + 1024), {
+      status: 200,
+      headers: { 'content-type': 'text/plain; charset=utf-8' },
+    });
+
+  const res = await fetchJobPostingFromUrl('https://example.com/huge.txt', mockTooBig);
+  assert.equal(res.ok, false);
+  if (!res.ok) {
+    assert.equal(res.suggestPaste, true);
+    assert.match(res.error, /2 MB/);
+  }
 });
 
 test('resolveFetchTarget maps Greenhouse, Lever, and GitHub blob URLs to CORS-friendly endpoints', () => {

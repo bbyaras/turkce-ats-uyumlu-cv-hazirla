@@ -96,3 +96,34 @@ export async function mdToHtml(md: string, fontSize: number): Promise<string> {
     run.destroy();
   }
 }
+
+export function formatAnalysisError(err: unknown, mode: 'single' | 'compare' = 'single'): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  const tail = raw.trim().split('\n').pop() ?? raw;
+  const lower = raw.toLowerCase();
+
+  if (
+    lower.includes('en fazla 10 mb') ||
+    lower.includes('çok büyük') ||
+    lower.includes('desteklenen formatlar')
+  ) {
+    return tail;
+  }
+
+  if (
+    lower.includes('failed to fetch') ||
+    lower.includes('networkerror') ||
+    lower.includes('load failed') ||
+    lower.includes('dynamically imported module') ||
+    lower.includes('err_name_not_resolved') ||
+    lower.includes('micropip')
+  ) {
+    return 'Analiz motoru (jsDelivr/PyPI) indirilemedi. İnternet bağlantını veya kurumsal ağ engelini kontrol edip tekrar dene.';
+  }
+
+  const prefix =
+    mode === 'compare'
+      ? 'Karşılaştırma yapılamadı: dosyalardan biri bozuk veya şifreli olabilir.'
+      : 'Analiz yapılamadı: dosya bozuk veya şifreli olabilir.';
+  return tail ? `${prefix} ${tail}` : prefix;
+}

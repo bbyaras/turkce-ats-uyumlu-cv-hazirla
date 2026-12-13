@@ -25,6 +25,8 @@ import {
   type CvComparisonSummary,
 } from '../engine/cvCompare';
 import { SAMPLE_CV_TR, SAMPLE_JOB_TR } from '../data/content';
+import { MAX_CV_FILE_BYTES, MAX_JOB_FILE_BYTES } from '../engine/fileLoader';
+import { formatAnalysisError } from '../engine/pythonBridge';
 import type { CategoryKey } from '../engine/types';
 
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -117,6 +119,10 @@ export function CompareSection() {
       setStatusMsg('Desteklenen formatlar: PDF, DOCX, MD, TXT.');
       return;
     }
+    if (file.size > MAX_CV_FILE_BYTES) {
+      setStatusMsg('Dosya boyutu en fazla 10 MB olabilir.');
+      return;
+    }
     let textContent = '';
     if (ext === 'md' || ext === 'txt') {
       try {
@@ -165,10 +171,7 @@ export function CompareSection() {
       setStatusMsg('');
     } catch (err) {
       if (mine !== runIdRef.current) return;
-      const msg = err instanceof Error ? err.message : String(err);
-      setStatusMsg(
-        `Karşılaştırma yapılamadı: dosyalardan biri bozuk veya şifreli olabilir. ${msg.trim().split('\n').pop()}`,
-      );
+      setStatusMsg(formatAnalysisError(err, 'compare'));
     } finally {
       if (mine === runIdRef.current) setIsComparing(false);
     }
@@ -316,6 +319,10 @@ export function CompareSection() {
                       onChange={async (e) => {
                         const f = e.target.files?.[0];
                         if (!f) return;
+                        if (f.size > MAX_JOB_FILE_BYTES) {
+                          setStatusMsg('İlan dosyası en fazla 2 MB olabilir.');
+                          return;
+                        }
                         try {
                           setSharedJobText(await f.text());
                           invalidateComparison();

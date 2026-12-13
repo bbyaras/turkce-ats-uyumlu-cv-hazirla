@@ -18,6 +18,7 @@ import { TemplatesSection } from './components/TemplatesSection';
 import { SAMPLE_CV_TR, SAMPLE_JOB_TR, type CvTemplateItem } from './data/content';
 import type { AnalysisResult } from './engine/types';
 import type { LoadedCvDocument } from './engine/fileLoader';
+import { formatAnalysisError } from './engine/pythonBridge';
 
 const VALID_SECTIONS: NavSection[] = ['kontrol', 'karsilastir', 'rehber', 'liste', 'sablonlar', 'sss'];
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -70,6 +71,8 @@ export default function App() {
   const generationRef = useRef(0);
   // Varsayılan kapalı: CV metni ancak kullanıcı isterse tarayıcıda saklanır.
   const [keepHistory, setKeepHistory] = useState(() => readKeepHistoryPref());
+  const keepHistoryRef = useRef(keepHistory);
+  keepHistoryRef.current = keepHistory;
   const [savedSessions, setSavedSessions] = useState(() => loadSavedSessions());
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [restoredSourceLabel, setRestoredSourceLabel] = useState<string | null>(null);
@@ -126,7 +129,7 @@ export default function App() {
         setRestoredSourceLabel(null);
         setActiveSessionId(null);
         // Örnek CV kaydedilmez; üç yerden birini gerçek CV'den almasın.
-        if (keepHistory && (targetFile || targetCvText !== SAMPLE_CV_TR)) {
+        if (keepHistoryRef.current && (targetFile || targetCvText !== SAMPLE_CV_TR)) {
           const { sessions, saved } = saveAnalysisSession({
             sourceFileName: targetFile ? targetFile.name : null,
             fileExt: analysisOutcome.loadedDoc?.ext ?? 'md',
@@ -143,10 +146,7 @@ export default function App() {
         return true;
       } catch (err) {
         if (mine !== generationRef.current) return false;
-        const msg = err instanceof Error ? err.message : String(err);
-        setStatusMsg(
-          `Analiz yapılamadı: dosya bozuk veya şifreli olabilir. ${msg.trim().split('\n').pop()}`,
-        );
+        setStatusMsg(formatAnalysisError(err, 'single'));
         return false;
       } finally {
         if (mine === generationRef.current) setIsAnalyzing(false);
@@ -242,14 +242,21 @@ export default function App() {
                           type="checkbox"
                           checked={keepHistory}
                           onChange={(e) => {
-                            setKeepHistory(e.target.checked);
-                            writeKeepHistoryPref(e.target.checked);
+                            const next = e.target.checked;
+                            keepHistoryRef.current = next;
+                            setKeepHistory(next);
+                            writeKeepHistoryPref(next);
+                            if (!next) {
+                              clearSavedSessions();
+                              setSavedSessions([]);
+                              setActiveSessionId(null);
+                            }
                           }}
                           className="mt-0.5 h-4 w-4 accent-[#0F766E]"
                         />
                         <span>
                           Sonraki analizlerimi bu tarayıcıda sakla (son 3, CV metni dahil). Ortak bilgisayarda
-                          işaretleme.
+                          işaretleme; işareti kaldırınca kayıtlı geçmiş de silinir.
                         </span>
                       </label>
                       <RecentSessionsBar
