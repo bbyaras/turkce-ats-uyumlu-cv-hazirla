@@ -41,7 +41,7 @@ interface AnalyzerSectionProps {
     overrideCvText?: string,
     overrideJobText?: string,
     overrideFile?: File | null,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   isAnalyzing: boolean;
   onNavigate: (section: NavSection) => void;
   recentSessions: ReactNode;
@@ -76,7 +76,7 @@ const EDITORIAL_HIGHLIGHTS: Array<{
   },
   {
     title: 'Tek Sütunlu Hazır Şablonlar',
-    subtitle: 'Yazılım, satış ve uluslararası başvurular için İK onaylı Markdown ve HTML şablonları.',
+    subtitle: 'Yazılım, satış ve uluslararası başvurular için tek sütunlu, ATS dostu Markdown ve HTML şablonları.',
     cta: 'Şablonları incele',
     target: 'sablonlar',
     image: '/src/assets/images/templates_paper_craft_1796242805228.jpg',
@@ -194,8 +194,10 @@ export function AnalyzerSection({
     setCvText(nextCv);
     setPasteOpen(true);
     if (cvFileInputRef.current) cvFileInputRef.current.value = '';
-    await onRunAnalysis(nextCv, jobText, null);
-    setStatusMsg(`"${item.term}" CV metnine eklendi ve analiz güncellendi.`);
+    const ok = await onRunAnalysis(nextCv, jobText, null);
+    if (ok) {
+      setStatusMsg(`"${item.term}" CV metnine eklendi ve analiz güncellendi.`);
+    }
   };
 
   const handleTriggerAnalyze = async () => {
@@ -683,9 +685,10 @@ export async function runLocalCvAnalysis(
   selectedFile: File | null,
   cvText: string,
   jobText: string,
+  options?: { renderPages?: boolean },
 ): Promise<{ result: AnalysisResult; loadedDoc: LoadedCvDocument | null; status: string }> {
   if (selectedFile) {
-    const loadedDoc = await loadCvFile(selectedFile);
+    const loadedDoc = await loadCvFile(selectedFile, options);
     const result = await analyzeWithPython({
       ext: loadedDoc.ext,
       data: new Uint8Array(await selectedFile.arrayBuffer()),

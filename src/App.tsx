@@ -31,6 +31,23 @@ const SECTION_TITLES: Record<NavSection, string> = {
   sss: 'Sıkça Sorulan Sorular — CV Röntgeni',
 };
 const KEEP_HISTORY_KEY = 'cv_rontgeni_keep_history';
+const REPO_URL = 'https://github.com/bbyaras/turkce-ats-uyumlu-cv-hazirla';
+
+function readKeepHistoryPref(): boolean {
+  try {
+    return localStorage.getItem(KEEP_HISTORY_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeKeepHistoryPref(enabled: boolean): void {
+  try {
+    localStorage.setItem(KEEP_HISTORY_KEY, enabled ? '1' : '0');
+  } catch {
+    // Ignore restricted/private storage errors
+  }
+}
 
 function readHashSection(): NavSection {
   const hash = window.location.hash.replace(/^#/, '') as NavSection;
@@ -52,7 +69,7 @@ export default function App() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const generationRef = useRef(0);
   // Varsayılan kapalı: CV metni ancak kullanıcı isterse tarayıcıda saklanır.
-  const [keepHistory, setKeepHistory] = useState(() => localStorage.getItem(KEEP_HISTORY_KEY) === '1');
+  const [keepHistory, setKeepHistory] = useState(() => readKeepHistoryPref());
   const [savedSessions, setSavedSessions] = useState(() => loadSavedSessions());
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [restoredSourceLabel, setRestoredSourceLabel] = useState<string | null>(null);
@@ -71,15 +88,27 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleSetResult = useCallback((next: AnalysisResult | null) => {
+    if (next === null) {
+      generationRef.current++;
+      setIsAnalyzing(false);
+    }
+    setResult(next);
+  }, []);
+
   const handleRunAnalysis = useCallback(
-    async (overrideCvText?: string, overrideJobText?: string, overrideFile?: File | null) => {
+    async (
+      overrideCvText?: string,
+      overrideJobText?: string,
+      overrideFile?: File | null,
+    ): Promise<boolean> => {
       const targetFile = overrideFile !== undefined ? overrideFile : selectedFile;
       const targetCvText = overrideCvText !== undefined ? overrideCvText : cvText;
       const targetJobText = overrideJobText !== undefined ? overrideJobText : jobText;
 
       if (!targetFile && !targetCvText.trim()) {
         setStatusMsg('Önce CV dosyası seç veya metni yapıştır.');
-        return;
+        return false;
       }
 
       const mine = ++generationRef.current;
@@ -90,7 +119,7 @@ export default function App() {
           runLocalCvAnalysis(targetFile, targetCvText, targetJobText),
           new Promise((resolve) => setTimeout(resolve, 260)),
         ]);
-        if (mine !== generationRef.current) return;
+        if (mine !== generationRef.current) return false;
         setLoadedDoc(analysisOutcome.loadedDoc);
         setResult(analysisOutcome.result);
         setStatusMsg(analysisOutcome.status);
@@ -111,12 +140,14 @@ export default function App() {
           setSavedSessions(sessions);
           setActiveSessionId(saved.id);
         }
+        return true;
       } catch (err) {
-        if (mine !== generationRef.current) return;
+        if (mine !== generationRef.current) return false;
         const msg = err instanceof Error ? err.message : String(err);
         setStatusMsg(
           `Analiz yapılamadı: dosya bozuk veya şifreli olabilir. ${msg.trim().split('\n').pop()}`,
         );
+        return false;
       } finally {
         if (mine === generationRef.current) setIsAnalyzing(false);
       }
@@ -193,7 +224,7 @@ export default function App() {
                   pasteOpen={pasteOpen}
                   setPasteOpen={setPasteOpen}
                   result={result}
-                  setResult={setResult}
+                  setResult={handleSetResult}
                   loadedDoc={loadedDoc}
                   setLoadedDoc={setLoadedDoc}
                   selectedFile={selectedFile}
@@ -212,7 +243,7 @@ export default function App() {
                           checked={keepHistory}
                           onChange={(e) => {
                             setKeepHistory(e.target.checked);
-                            localStorage.setItem(KEEP_HISTORY_KEY, e.target.checked ? '1' : '0');
+                            writeKeepHistoryPref(e.target.checked);
                           }}
                           className="mt-0.5 h-4 w-4 accent-[#0F766E]"
                         />
@@ -258,7 +289,16 @@ export default function App() {
             <p className="max-w-3xl">
               Puan ve bulgular bu aracın açık kurallarına dayanan bir tahmindir. ATS&apos;lerin
               ortak bir puanı yoktur; sonuç geçiş veya mülakat garantisi vermez. Bu sitede yapay
-              zekâ kullanılmaz. MIT lisansı. Barış Berk Yaraş tarafından geliştirilmiştir.
+              zekâ kullanılmaz.{' '}
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#0C2127] underline decoration-stone-300 underline-offset-2 transition-colors hover:text-[#0F766E] hover:decoration-[#0F766E]"
+              >
+                MIT lisansı (GitHub)
+              </a>
+              . Barış Berk Yaraş tarafından geliştirilmiştir.
             </p>
             <a
               href="mailto:barisberky@gmail.com?subject=CV%20R%C3%B6ntgeni"

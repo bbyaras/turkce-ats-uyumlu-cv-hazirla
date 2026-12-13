@@ -136,6 +136,7 @@ class AnalyzeTest(unittest.TestCase):
                                            "Proje Yöneticisi, Şirket A"])
         self.assertEqual(build_pdf.plain_to_md("# Ad\n## Eğitim"), "# Ad\n## Eğitim")  # Markdown'a dokunmaz
         self.assertIn("<h2>İŞ DENEYİMİ</h2>", build_pdf.md_to_html("Ada\n\nİş Deneyimi\n- x", "t", lang="tr"))
+
     def test_missing_keyword_shown_without_suffix(self):
         import ats_check
         for w, base in [("iletişimi", "iletişim"), ("yönetimi", "yönetim"), ("akademi", "akademi"),
@@ -144,6 +145,16 @@ class AnalyzeTest(unittest.TestCase):
         _, missing, _ = ats_check.keyword_match("Python", "Güçlü iletişimi olan, Kubernetes ve takım iletişim becerisi")
         self.assertIn("iletişim", missing)
         self.assertNotIn("iletişimi", missing)
+
+    def test_exact_stopwords_preserve_valid_stems(self):
+        import ats_check
+        _, missing, _ = ats_check.keyword_match(
+            "Python",
+            "Agile takımlarında çalışmış olmak ve uzaktan çalışmak; çalışan bağlılığı ve çalışma kültürü",
+        )
+        self.assertNotIn("çalışmış", missing)
+        self.assertNotIn("çalışmak", missing)
+        self.assertIn("çalışan", missing)
 
     def test_phone_missing_weighs_more(self):
         no_phone = (ROOT / "templates" / "cv-tr.md").read_text(encoding="utf-8").replace("+90 5XX XXX XX XX | ", "")
@@ -168,6 +179,7 @@ class AnalyzeTest(unittest.TestCase):
         self.assertIn("1 deneyimde bitiş tarihi başlangıçtan önce", msgs)
         self.assertIn("1 boşluk var (en uzunu 8 ay)", msgs)  # 07/2021 - 02/2022
         self.assertNotIn("boşluk", messages(run(cv.replace("01/2019 - 06/2021", "01/2019 - 12/2021"))))
+
 
 if __name__ == "__main__":
     unittest.main()
